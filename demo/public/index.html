@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KrishiSetu · Live procurement desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f6ef;color:#193c32;font:16px/1.5 system-ui}
+main{width:min(1000px,92%);margin:auto}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:26px 0;font-size:21px}
+small,label{font-size:14px;font-weight:600}
+#network{background:#e0ebdb;padding:5px 14px;border-radius:30px}
+section,.card{border-radius:20px;padding:clamp(18px,4vw,36px)}
+section{background:#103e34;color:white;position:relative;overflow:hidden}
+svg{position:absolute;right:0;bottom:0;width:48%;max-height:100%}
+h1{font:normal clamp(32px,6vw,56px) Georgia;margin:12px 0;position:relative}
+section small{color:#ffda88;letter-spacing:2px}
+.grid{display:grid;grid-template-columns:2fr 3fr;gap:20px;margin:20px 0}
+.card{background:white;border:1px solid #dedfd4}
+h2{font-size:21px;margin:0 0 20px}
+button,select,input{font:inherit;border-radius:9px;padding:12px;width:100%;border:1px solid #ccd5cc;background:white;color:inherit}
+select,input{margin:6px 0 18px}
+button{cursor:pointer;background:#14644e;color:white;font-weight:600;border:0}
+button:disabled{opacity:.55;cursor:default}
+nav{margin-bottom:24px;gap:4px;background:#f2f4ef;padding:4px;border-radius:12px}
+nav button{font-size:14px;padding:9px}
+[aria-pressed=false]{background:transparent;color:#395e53}
+.row{padding:17px 0;border-top:1px solid #e6eae3;font-size:14px}
+.row strong{font-size:18px}
+em{font-style:normal;color:#136049;background:#e3f4e5;padding:4px 9px;border-radius:6px}
+p,footer{font-size:14px;color:#53675e}
+footer{margin-bottom:30px}
+#message{font-weight:bold;color:#835211}
+@media(max-width:720px){.grid{grid-template-columns:1fr}svg{opacity:.32}header{font-size:18px}}
+</style>
+<main>
+<header><b>KrishiSetu</b><small id="network">Connecting…</small></header>
+<section>
+<svg viewBox="0 0 460 190" aria-hidden="true">
+<circle cx="313" cy="88" r="59" fill="#ffd07c"/>
+<path d="M40 190Q290 50 460 91V190" fill="#8bb889"/>
+<path d="M0 190Q95 47 460 185V190" fill="#407e63"/>
+<path d="M130 190Q300 98 460 127V190" fill="#b2cf87"/>
+<path d="M210 190Q300 144 460 130M278 190Q360 146 460 139M358 190Q413 155 460 151" fill="none" stroke="#457d58" stroke-width="6"/>
+</svg>
+<small>PROCUREMENT DESK · DEMO</small>
+<h1>Lucknow Mandi</h1>
+</section>
+<div class="grid">
+<div class="card">
+<nav><button id="farmer" aria-pressed="true">Farmer</button><button id="centre" aria-pressed="false">Centre</button></nav>
+<form id="booking">
+<h2>Get a queue token</h2>
+<label>Crop<select name="crop"><option>Wheat</option><option>Paddy</option><option>Maize</option></select></label>
+<label>Quantity in quintals<input name="weight" required type="number" min="1" max="100" value="10"></label>
+<button id="book" disabled>Join queue</button>
+</form>
+<div id="desk" hidden><h2>Service counter</h2><p id="current"></p><button id="advance" disabled>Call next</button></div>
+<p id="message" role="status"></p>
+</div>
+<div class="card">
+<h2>Live queue</h2>
+<p id="counts"></p>
+<div id="list" aria-live="polite"></div>
+</div>
+</div>
+<footer>Local simulation · Both roles are available for testing. Restart the server to clear all tokens.</footer>
+</main>
+<script>
+const el = id => document.getElementById(id)
+let tickets = [], online = false, busy = false
+const token = id => 'K-' + String(id).padStart(3,'0')
+const active = () => tickets.filter(t => t.status !== 'Completed')
+function render() {
+  const queue = active()
+  const head = queue[0]
+  el('network').textContent = online ? '● Live' : 'Reconnecting…'
+  el('book').disabled = busy || !online
+  el('advance').disabled = busy || !online || !head
+  el('advance').textContent = head?.status === 'Serving' ? 'Complete service' : 'Call next'
+  el('current').textContent = head ? token(head.id) + ' · ' + head.crop + ' · ' + head.weight + ' q' : 'No tokens pending.'
+  el('counts').textContent = queue.length + ' active · ' + (tickets.length - queue.length) + ' completed'
+  el('list').replaceChildren()
+  if (!head) el('list').textContent = 'The queue is empty. Join as a farmer to start.'
+  for (const t of queue) {
+    const row = document.createElement('div')
+    row.className = 'row'
+    for (const [tag,text] of [['strong',token(t.id)],['span',t.crop + ' · ' + t.weight + ' q'],['em',t.status]]) {
+      const item = document.createElement(tag)
+      item.textContent = text
+      row.append(item)
+    }
+    el('list').append(row)
+  }
+}
+for (const role of ['farmer','centre']) el(role).onclick = () => {
+  el('booking').hidden = role !== 'farmer'
+  el('desk').hidden = role !== 'centre'
+  for (const id of ['farmer','centre']) el(id).setAttribute('aria-pressed',String(role === id))
+  el('message').textContent = ''
+}
+async function submitChange(url,body) {
+  busy = true
+  render()
+  try {
+    const res = await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    const data = await res.json()
+    el('message').textContent = res.ok ? token(data.id) + (url === '/book' ? ' issued' : ' updated') : data.error
+  } catch {
+    el('message').textContent = 'Connection lost. Check the queue before trying again.'
+  } finally {
+    busy = false
+    render()
+  }
+}
+el('booking').onsubmit = event => {
+  event.preventDefault()
+  const fields = new FormData(event.target)
+  submitChange('/book',{crop:fields.get('crop'),weight:Number(fields.get('weight'))})
+}
+el('advance').onclick = () => submitChange('/advance',active()[0])
+const stream = new EventSource('/events')
+stream.onmessage = event => { tickets = JSON.parse(event.data); online = true; render() }
+stream.onerror = () => { online = false; render() }
+</script>
+</html>

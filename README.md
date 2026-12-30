@@ -17,7 +17,7 @@ KrishiSetu aims to help farmers book procurement slots, follow their place in a 
 ```
 KrishiSetu/
 ├── README.md                     ← this file
-├── tech_wise_code.md             ← your original tech-breakdown notes (kept for reference)
+├── tech_wise_code.md             ← Technical notes and code examples
 │
 ├── frontend/                     ← React + Vite SPA
 │   ├── index.html                ← HTML shell (Vite mounts React into #root)
@@ -100,24 +100,30 @@ KrishiSetu/
 | Express.js  | `backend/routes/*.js`, `backend/middleware/*.js` |
 | MySQL       | `backend/database/*.sql`, `backend/config/db.js`, `backend/controllers/*.js` |
 | Socket.io   | `backend/socket/queueSocket.js`, `frontend/src/api/apiClient.js` |
-| Firebase    | ❌ Not used in this project |
 | QR Code     | `backend/controllers/tokenController.js` (generate), `frontend/src/components/QRScannerModal.jsx` / `DigitalTokenModal.jsx` (scan/display) |
 | REST API    | `backend/routes/*.js` (mounted in `server.js`), `frontend/src/api/apiClient.js` |
 
-## Getting it running (once TODOs are filled in)
+## Local development
 
-```bash
-# Backend
-cd backend
-npm install
-cp .env.example .env      # then edit values
-npm run dev                # or: npm start
+Install Node.js with npm and start a local MySQL instance. Run these commands from the repository root.
 
-# Frontend (separate terminal)
-cd frontend
-npm install
-npm run dev
+```sh
+(cd backend && npm install)
+(cd frontend && npm install)
+cp -n backend/.env.example backend/.env
 ```
 
-The backend listens on `http://localhost:5000`, the frontend dev
-server on `http://localhost:5173`.
+Edit `backend/.env` with your local MySQL credentials. Replace the sample JWT secret with a unique random value. Keep this file local.
+
+The [schema](backend/database/schema.sql) targets `sih_kisan_procure` and still has missing columns. Review and complete it before loading it into an empty development database. Check that `DB_NAME` matches the database you created.
+
+### Start the development servers
+
+Once the missing modules are implemented, run each command in a separate terminal from the repository root.
+
+| Service | Command | Default address |
+| --- | --- | --- |
+| Express API | `cd backend && npm run dev` | http://localhost:5000 |
+| Vite frontend | `cd frontend && npm run dev` | http://localhost:5173 |
+
+If startup fails, check the first module named in the error for a placeholder export or an unfinished route.

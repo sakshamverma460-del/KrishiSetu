@@ -4,6 +4,28 @@
 
 KrishiSetu aims to help farmers book procurement slots, follow their place in a live queue and track payments. The project includes a React and Vite frontend, an Express API, MySQL database scripts and Socket.IO integration.
 
+## Original bilingual application
+
+[Hindi homepage](docs/KrishiSetu-hi.png) · [English homepage](docs/KrishiSetu-en.png) · [Frontend source](frontend/src)
+
+![KrishiSetu Hindi landing page](docs/KrishiSetu-hi.png)
+
+The React app starts in Hindi. Use **EN / हिन्दी** in the header to switch languages. The original registration, farmer dashboard, booking, queue, DBT tracker, QR scanner, J-Form receipt, centre desk and admin screens are in `frontend/`.
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+The interface expects the original Express and Socket.IO server on port 5000. The backend in this branch is incomplete. OTP verification is simulated. Use sample details only.
+
+<details><summary>English homepage</summary>
+
+![KrishiSetu English landing page](docs/KrishiSetu-en.png)
+
+</details>
+
 ## Try the live queue locally
 
 The [standalone demo](demo/) runs on Node.js 22+ without npm packages or database credentials. From the repository root:
@@ -22,12 +44,12 @@ Run `node --test demo/server.test.mjs` to check input validation, first-in-first
 
 ## Full application status
 
-The React, Express and MySQL application is a separate work in progress. Several pages, controllers and database definitions are placeholders.
+The React, Express and MySQL application is a separate work in progress. Several backend controllers and database definitions are placeholders.
 
 ## Where to start
 
 - Read [the technical notes](tech_wise_code.md) for code examples and design context.
-- Search for `TODO` in `frontend/` and `backend/` to identify missing implementations.
+- Search for `TODO` in `backend/` to identify missing implementations.
 - Before running the backend, configure MySQL and set a unique JWT secret in `backend/.env`. Keep credentials out of Git.
 
 ## Folder layout

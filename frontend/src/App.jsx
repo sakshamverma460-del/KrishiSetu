@@ -2,25 +2,162 @@ import React, { useState } from 'react';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AuthProvider } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
-// TODO: import remaining pages/components (LandingPage, FarmerDashboard,
-// CentreDashboard, AdminDashboard, modals, etc.) as used in your project.
+import { SMSNotificationBanner } from './components/SMSNotificationBanner';
+import { FarmerAuthModal } from './components/FarmerAuthModal';
+import { LandingPage } from './pages/LandingPage';
+import { FarmerDashboard } from './pages/farmer/FarmerDashboard';
+import { BookSlot } from './pages/farmer/BookSlot';
+import { LiveQueueTracker } from './pages/farmer/LiveQueueTracker';
+import { PaymentTracker } from './pages/farmer/PaymentTracker';
+import { CentreDashboard } from './pages/centre/CentreDashboard';
+import { AdminDashboard } from './pages/admin/AdminDashboard';
+import { PhoneCall, ShieldCheck, Heart, Sparkles, Building2 } from 'lucide-react';
 
 function AppContent() {
   const [activeTab, setActiveTab] = useState('landing');
+  const [selectedTokenForQueue, setSelectedTokenForQueue] = useState(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState('register'); // 'register' | 'login' | 'officer'
   const { lang, t } = useLanguage();
 
-  // TODO: paste the rest of your AppContent logic and JSX return here
-  // (conditional rendering between landing / farmer / centre / admin views).
+  const openAuthModal = (mode = 'register') => {
+    setAuthModalMode(mode);
+    setAuthModalOpen(true);
+  };
 
   return (
-    <div>
-      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
-      {/* TODO: render active page based on activeTab */}
+    <div className="app-container">
+      <Navbar 
+        activeTab={activeTab} 
+        setActiveTab={setActiveTab} 
+        openAuthModal={openAuthModal} 
+      />
+      <SMSNotificationBanner />
+
+      <main className="main-content">
+        {activeTab === 'landing' && (
+          <LandingPage 
+            setActiveTab={setActiveTab} 
+            openAuthModal={openAuthModal} 
+          />
+        )}
+        {activeTab === 'farmer_dashboard' && (
+          <FarmerDashboard 
+            setActiveTab={setActiveTab} 
+            setSelectedTokenForQueue={setSelectedTokenForQueue} 
+          />
+        )}
+        {activeTab === 'book_slot' && <BookSlot setActiveTab={setActiveTab} />}
+        {activeTab === 'live_queue' && <LiveQueueTracker preSelectedToken={selectedTokenForQueue} />}
+        {activeTab === 'payment_status' && <PaymentTracker setActiveTab={setActiveTab} />}
+        {activeTab === 'centre_desk' && <CentreDashboard />}
+        {activeTab === 'admin_analytics' && <AdminDashboard />}
+      </main>
+
+      {/* Farmer Auth & Registration Modal */}
+      {authModalOpen && (
+        <FarmerAuthModal 
+          initialMode={authModalMode}
+          onClose={() => setAuthModalOpen(false)}
+          onSuccess={(loggedInUser) => {
+            if (loggedInUser?.role === 'centre_officer') {
+              setActiveTab('centre_desk');
+            } else if (loggedInUser?.role === 'admin') {
+              setActiveTab('admin_analytics');
+            } else {
+              setActiveTab('farmer_dashboard');
+            }
+          }}
+        />
+      )}
+
+      {/* Footer */}
+      <footer style={{
+        background: '#0f172a',
+        color: '#94a3b8',
+        padding: '28px 16px 20px',
+        borderTop: '1px solid #1e293b',
+        fontSize: '0.85rem'
+      }}>
+        <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          
+          {/* Top Row: Helpdesk Support & Toll-Free Phone */}
+          <div style={{ 
+            display: 'flex', 
+            flexWrap: 'wrap', 
+            alignItems: 'center', 
+            justifyContent: 'space-between', 
+            gap: '16px', 
+            borderBottom: '1px solid #1e293b', 
+            paddingBottom: '18px' 
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{ 
+                width: '42px', 
+                height: '42px', 
+                borderRadius: '12px', 
+                background: '#166534', 
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'center', 
+                color: '#4ade80' 
+              }}>
+                <PhoneCall size={20} />
+              </div>
+              <div>
+                <div style={{ color: '#f8fafc', fontWeight: '800', fontSize: '0.98rem' }}>
+                  {lang === 'hi' ? 'किसान मंडी सहायता केंद्र एवं हेल्पडेस्क' : 'Kisan Mandi Helpdesk & Support'}
+                </div>
+                <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+                  {lang === 'hi' ? 'स्लॉट बुकिंग, कतार या भुगतान संबंधी समस्या हेतु निःशुल्क संपर्क' : 'Toll-free assistance for slot booking, token queue & DBT payment'}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: '10px', 
+              background: '#1e293b', 
+              padding: '8px 18px', 
+              borderRadius: '10px', 
+              border: '1px solid #334155' 
+            }}>
+              <div>
+                <div style={{ fontSize: '0.68rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: '700' }}>
+                  {lang === 'hi' ? 'टोल-फ्री हेल्पलाइन' : 'Toll-Free Helpline'}
+                </div>
+                <div style={{ fontSize: '1.15rem', fontWeight: '900', color: '#4ade80' }}>
+                  1800-180-1551
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Row: Copyright & Project Info */}
+          <div style={{ 
+            display: 'flex', 
+            flexWrap: 'wrap', 
+            alignItems: 'center', 
+            justifyContent: 'space-between', 
+            gap: '12px', 
+            fontSize: '0.78rem' 
+          }}>
+            <div>
+              <strong style={{ color: '#ffffff' }}>{t.appTitle}</strong> — {t.portalSub}
+            </div>
+            <div style={{ color: '#64748b' }}>
+              © 2026 {t.appTitle} • {lang === 'hi' ? 'सर्वाधिकार सुरक्षित' : 'All Rights Reserved'}
+            </div>
+          </div>
+
+        </div>
+      </footer>
     </div>
   );
 }
 
-function App() {
+export default function App() {
   return (
     <LanguageProvider>
       <AuthProvider>
@@ -29,5 +166,3 @@ function App() {
     </LanguageProvider>
   );
 }
-
-export default App;

@@ -1,0 +1,24 @@
+:root {
+  --primary: #15803d;
+  --primary-dark: #14532d;
+  --primary-light: #22c55e;
+  --secondary: #d97706;
+  --accent: #0284c7;
+  --success: #16a34a;
+  --warning: #eab308;
+  --danger: #dc2626;
+  --bg-main: #f8fafc;
+  --bg-card: #ffffff;
+  --text-main: #0f172a;
+  --radius-sm: 8px;
+  --radius-lg: 18px;
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.08);
+}
+
+/*
+  TODO: Paste the rest of your design system here — cards, modals,
+  navbar, buttons, badges, queue-tracker animations, responsive
+  media queries, etc. Only the root variables were included in the
+  tech-breakdown notes, so the remaining rules need to come from
+  your original project source.
+*/

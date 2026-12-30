@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+dist/
+build/
+coverage/
+.vite/
+.vscode/
+.idea/

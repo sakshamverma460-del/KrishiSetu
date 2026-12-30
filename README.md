@@ -4,7 +4,25 @@
 
 KrishiSetu aims to help farmers book procurement slots, follow their place in a live queue and track payments. The project includes a React and Vite frontend, an Express API, MySQL database scripts and Socket.IO integration.
 
-> **Work in progress.** This repository contains a partial implementation. Several pages, controllers and database definitions are placeholders. The application is not ready to run end to end.
+## Try the live queue locally
+
+The [standalone demo](demo/) runs on Node.js 22+ without npm packages or database credentials. From the repository root:
+
+```sh
+node demo/server.mjs
+```
+
+Open [localhost](http://127.0.0.1:4178) in two tabs. Join the queue as a farmer in one tab. Select **Centre** in the other, then **Call next** and **Complete service**. Both tabs receive updates through server-sent events.
+
+![KrishiSetu counter serving a token with a second farmer waiting](demo/preview.png)
+
+Run `node --test demo/server.test.mjs` to check input validation, first-in-first-out service, stale requests and event delivery.
+
+**Scope:** The local demo uses an in-memory queue for up to 100 tokens per run. Restarting clears the queue. Roles are simulated without login. Use sample data only and keep the server local.
+
+## Full application status
+
+The React, Express and MySQL application is a separate work in progress. Several pages, controllers and database definitions are placeholders.
 
 ## Where to start
 

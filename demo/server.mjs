@@ -26,7 +26,7 @@ export function createDemo() {
     }
     if (req.method !== 'POST' || !['/book','/advance'].includes(req.url))
       return send(404, {error:'Unknown route'})
-    if (req.headers['content-type'] !== 'application/json')
+    if (req.headers['content-type']?.split(';', 1)[0].trim().toLowerCase() !== 'application/json')
       return send(415, {error:'Expected JSON'})
     let raw = ''
     try {

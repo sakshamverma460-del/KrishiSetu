@@ -41,3 +41,17 @@ test('both connected clients receive the same new token', {timeout:5000}, async 
     await reader.cancel()
   }
 })
+
+test('accepts JSON with charset and rejects non-JSON media types', async t => {
+  const {url} = await setup(t)
+  const book = headers => fetch(url+'/book', {
+    method:'POST', headers, body:Buffer.from(JSON.stringify(sample))
+  })
+  for (const type of [null, 'text/plain', 'application/jsonp']) {
+    const response = await book(type ? {'Content-Type':type} : {})
+    assert.equal(response.status,415)
+  }
+  const response = await book({'Content-Type':'Application/JSON; charset=UTF-8'})
+  assert.equal(response.status,200)
+  assert.deepEqual(await response.json(), {...sample,id:1,status:'Waiting'})
+})

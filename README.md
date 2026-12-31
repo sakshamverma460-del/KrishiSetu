@@ -4,6 +4,10 @@
 
 KrishiSetu aims to help farmers book procurement slots, follow their place in a live queue and track payments. The project includes a React and Vite frontend, an Express API, MySQL database scripts and Socket.IO integration.
 
+[Open the live bilingual app](https://krishisetu-mocha.vercel.app/) · [Vercel and Supabase source](https://github.com/sakshamverma460-del/KrishiSetu/tree/deploy/vercel-supabase/hosted)
+
+The hosted build uses Supabase. The setup below covers the local React, Express and MySQL version on the main branch.
+
 ## Original bilingual application
 
 [Hindi homepage](docs/KrishiSetu-hi.png) · [English homepage](docs/KrishiSetu-en.png) · [Frontend source](frontend/src)

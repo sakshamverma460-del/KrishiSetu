@@ -14,7 +14,6 @@ import {
   CheckCircle2, 
   AlertCircle,
   Building2,
-  Database,
   Smartphone
 } from 'lucide-react';
 import { UP_DISTRICTS, UP_STATE } from '../data/upDistricts';
@@ -60,27 +59,19 @@ export const FarmerAuthModal = ({ initialMode = 'login', onClose, onSuccess }) =
  <label className="form-label">{hi?'पासवर्ड (कम से कम 8 अक्षर)':'Password (8+ characters)'}<input className="form-input" autoComplete={mode==='register'?'new-password':'current-password'} required type="password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)}/></label></div>
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" style={{ maxWidth: '650px', maxHeight: '92vh' }} onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close-btn" onClick={onClose}>
+      <div className="modal-content auth-panel" style={{ maxWidth: '650px', maxHeight: '92vh' }} onClick={(e) => e.stopPropagation()}>
+        <button className="modal-close-btn" aria-label={hi ? "बंद करें" : "Close"} onClick={onClose}>
           <X size={20} />
         </button>
 
         {/* Modal Header */}
-        <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-          <div style={{ display: 'inline-flex', padding: '10px', background: '#dcfce7', borderRadius: '50%', color: '#15803d', marginBottom: '8px' }}>
-            <Database size={28} />
-          </div>
-          <h2 style={{ fontSize: '1.4rem', fontWeight: '900', color: '#0f172a' }}>
-            {t.authModalTitle}
-          </h2>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#166534', background: '#f0fdf4', padding: '2px 10px', borderRadius: '12px', marginTop: '4px' }}>
-            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#16a34a' }}></span>
-            {lang === 'hi' ? 'सुरक्षित ऑनलाइन प्रमाणीकरण' : 'Secure Online Authentication'}
-          </div>
+        <div className="auth-heading">
+          <ShieldCheck size={34} />
+          <h2>{t.authModalTitle}</h2>
+          <span>{lang === 'hi' ? 'सुरक्षित ऑनलाइन प्रमाणीकरण' : 'Secure Online Authentication'}</span>
         </div>
 
-        {/* Tabs: Registration vs Login */}
-        <div style={{ display: 'flex', gap: '8px', borderBottom: '2px solid #e2e8f0', paddingBottom: '10px', marginBottom: '20px' }}>
+        <div className="auth-tabs">
           <button 
             type="button"
             className={`btn btn-sm ${mode === 'login' ? 'btn-primary' : 'btn-secondary'}`}
@@ -126,7 +117,7 @@ export const FarmerAuthModal = ({ initialMode = 'login', onClose, onSuccess }) =
           </div>
         )}
 
- <p style={{marginBottom:14}}>{hi?'प्रदर्शन हेतु। असली बैंक या आधार विवरण न भरें। भुगतान केवल सिमुलेशन है।':'Prototype. Do not enter real banking or Aadhaar details. Payments are simulated.'}</p>
+ <p className="auth-note">{hi?'प्रदर्शन हेतु। असली बैंक या आधार विवरण न भरें। भुगतान केवल सिमुलेशन है।':'Prototype. Do not enter real banking or Aadhaar details. Payments are simulated.'}</p>
  {mode!=='register'&&<div><form onSubmit={submit}>{fields}
  <button className="btn btn-primary btn-lg btn-block" disabled={loading}>{loading?t.loading:t.login}</button></form>
             <div style={{ textAlign: 'center', marginTop: '16px' }}>

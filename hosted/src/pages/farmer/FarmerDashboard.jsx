@@ -115,10 +115,9 @@ export const FarmerDashboard = ({ setActiveTab, setSelectedTokenForQueue }) => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       {/* Profile Header Banner */}
-      <div style={{
-        background: 'linear-gradient(135deg, #14532d, #15803d)',
+      <div className="farmer-welcome" style={{
         borderRadius: '20px',
-        padding: '28px 32px',
+        padding: 'clamp(16px,3vw,32px)',
         color: 'white',
         display: 'flex',
         flexWrap: 'wrap',
@@ -132,7 +131,7 @@ export const FarmerDashboard = ({ setActiveTab, setSelectedTokenForQueue }) => {
             <Tractor size={32} />
           </div>
           <div>
-            <div style={{ fontSize: '0.85rem', color: '#86efac', textTransform: 'uppercase', fontWeight: '700' }}>
+            <div style={{ fontSize: '0.85rem', color: 'var(--grain)', textTransform: 'uppercase', fontWeight: '700' }}>
               {lang === 'hi' ? 'सत्यापित किसान पोर्टल' : 'Verified Farmer Profile'}
             </div>
             <h2 style={{ fontSize: '1.6rem', fontWeight: '800' }}>
@@ -147,7 +146,7 @@ export const FarmerDashboard = ({ setActiveTab, setSelectedTokenForQueue }) => {
         </div>
 
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-          <button className="btn btn-primary" style={{ background: '#22c55e', color: '#14532d', fontWeight: '700' }} onClick={() => setActiveTab('book_slot')}>
+          <button className="btn btn-primary" style={{ background: 'var(--grain)', color: 'var(--leaf)', fontWeight: '700' }} onClick={() => setActiveTab('book_slot')}>
             <CalendarPlus size={18} />
             {t.btnBookSlotNow}
           </button>

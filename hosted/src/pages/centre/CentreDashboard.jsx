@@ -261,7 +261,7 @@ export const CentreDashboard = () => {
       )}
 
       {/* Main Workspace Layout (Left: Queue List, Right: Active Processing Desk) */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: '24px' }}>
+      <div className="centre-columns">
         {/* Left Column: Today's Arrival & Token List */}
         <div className="card" style={{ padding: '20px' }}>
           <div className="card-header">

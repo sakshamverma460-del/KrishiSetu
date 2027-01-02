@@ -30,7 +30,7 @@ export const translations = {
     // Auth & Registration Form
     authModalTitle: 'Kisan Identity & Portal Access',
     tabFarmerRegister: 'New Farmer Registration',
-    tabFarmerLogin: 'Farmer OTP Login',
+    tabFarmerLogin: 'Farmer Login',
     tabOfficerLogin: 'Officer / Admin Login',
     registerSubtitle: 'Register with your Aadhaar and Bank account for guaranteed MSP slot booking and Direct Benefit Transfer (DBT).',
     loginSubtitle: 'Enter your 10-digit registered mobile number to receive instant OTP verification.',
@@ -294,7 +294,7 @@ export const translations = {
     // Auth & Registration Form (Hindi)
     authModalTitle: 'किसान पहचान एवं पोर्टल प्रवेश',
     tabFarmerRegister: 'नया किसान पंजीकरण',
-    tabFarmerLogin: 'किसान ओटीपी लॉगिन',
+    tabFarmerLogin: 'किसान लॉगिन',
     tabOfficerLogin: 'अधिकारी / एडमिन लॉगिन',
     registerSubtitle: 'न्यूनतम समर्थन मूल्य (MSP) स्लॉट बुकिंग और सीधे बैंक खाते में भुगतान (DBT) हेतु पंजीकरण करें।',
     loginSubtitle: 'त्वरित ओटीपी सत्यापन हेतु अपना 10 अंकों का पंजीकृत मोबाइल नंबर दर्ज करें।',

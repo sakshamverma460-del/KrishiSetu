@@ -372,7 +372,7 @@ export const AdminDashboard = () => {
       </div>
 
       {/* Navigation Tabs - Full Control Options */}
-      <div style={{ display: 'flex', gap: '8px', borderBottom: '2px solid #e2e8f0', paddingBottom: '8px', flexWrap: 'wrap' }}>
+      <div className="admin-tabs">
         <button 
           className={`btn ${activeTab === 'overview' ? 'btn-primary' : 'btn-secondary'}`}
           onClick={() => { setActiveTab('overview'); setErrorMsg(''); }}
@@ -412,7 +412,7 @@ export const AdminDashboard = () => {
 
       {/* TAB 1: EXECUTIVE OVERVIEW */}
       {activeTab === 'overview' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '24px' }}>
           {/* Commodity Breakdown Table */}
           <div className="card" style={{ padding: '20px' }}>
             <div className="card-header">
@@ -481,7 +481,7 @@ export const AdminDashboard = () => {
 
       {/* TAB 2: MANDI CENTRES MANAGEMENT (Add / Delete / Manage Mandis in MySQL) */}
       {activeTab === 'mandis' && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '24px' }}>
+        <div className="admin-columns">
           {/* List of Mandis */}
           <div className="card" style={{ padding: '20px' }}>
             <div className="card-header">
@@ -619,7 +619,7 @@ export const AdminDashboard = () => {
 
       {/* TAB 3: COMMODITIES & MSP RATES MANAGEMENT */}
       {activeTab === 'commodities' && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '24px' }}>
+        <div className="admin-columns">
           {/* List of Commodities */}
           <div className="card" style={{ padding: '20px' }}>
             <div className="card-header">
@@ -757,7 +757,7 @@ export const AdminDashboard = () => {
 
       {/* TAB 4: OFFICERS & MANDI ALLOTMENT MANAGEMENT */}
       {activeTab === 'officers' && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '24px' }}>
+        <div className="admin-columns">
           {/* List of Officers */}
           <div className="card" style={{ padding: '20px' }}>
             <div className="card-header">

@@ -44,7 +44,7 @@ function AppContent() {
       />
       <SMSNotificationBanner />
 
-      <main className="main-content">
+      <main className="main-content" data-page={activeTab}>
         {activeTab === 'landing' && (
           <LandingPage 
             setActiveTab={setActiveTab} 
@@ -83,10 +83,10 @@ function AppContent() {
 
       {/* Footer */}
       <footer style={{
-        background: '#0f172a',
-        color: '#94a3b8',
+        background: 'var(--leaf)',
+        color: '#c7ded4',
         padding: '28px 16px 20px',
-        borderTop: '1px solid #1e293b',
+        borderTop: '1px solid #165749',
         fontSize: '0.85rem'
       }}>
         <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -98,7 +98,7 @@ function AppContent() {
             alignItems: 'center', 
             justifyContent: 'space-between', 
             gap: '16px', 
-            borderBottom: '1px solid #1e293b', 
+            borderBottom: '1px solid #165749',
             paddingBottom: '18px' 
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -110,7 +110,7 @@ function AppContent() {
                 display: 'flex', 
                 alignItems: 'center', 
                 justifyContent: 'center', 
-                color: '#4ade80' 
+                color: '#ffce69'
               }}>
                 <PhoneCall size={20} />
               </div>
@@ -118,7 +118,7 @@ function AppContent() {
                 <div style={{ color: '#f8fafc', fontWeight: '800', fontSize: '0.98rem' }}>
                   {lang === 'hi' ? 'किसान मंडी सहायता केंद्र एवं हेल्पडेस्क' : 'Kisan Mandi Helpdesk & Support'}
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+                <div style={{ fontSize: '0.78rem', color: '#c7ded4' }}>
                   {lang === 'hi' ? 'स्लॉट बुकिंग, कतार या भुगतान संबंधी समस्या हेतु निःशुल्क संपर्क' : 'Toll-free assistance for slot booking, token queue & DBT payment'}
                 </div>
               </div>
@@ -128,16 +128,16 @@ function AppContent() {
               display: 'flex', 
               alignItems: 'center', 
               gap: '10px', 
-              background: '#1e293b', 
+              background: '#165749',
               padding: '8px 18px', 
               borderRadius: '10px', 
               border: '1px solid #334155' 
             }}>
               <div>
-                <div style={{ fontSize: '0.68rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: '700' }}>
+                <div style={{ fontSize: '0.68rem', color: '#c7ded4', textTransform: 'uppercase', fontWeight: '700' }}>
                   {lang === 'hi' ? 'टोल-फ्री हेल्पलाइन' : 'Toll-Free Helpline'}
                 </div>
-                <div style={{ fontSize: '1.15rem', fontWeight: '900', color: '#4ade80' }}>
+                <div style={{ fontSize: '1.15rem', fontWeight: '900', color: '#ffce69' }}>
                   1800-180-1551
                 </div>
               </div>
@@ -156,7 +156,7 @@ function AppContent() {
             <div>
               <strong style={{ color: '#ffffff' }}>{t.appTitle}</strong> — {t.portalSub}
             </div>
-            <div style={{ color: '#64748b' }}>
+            <div style={{ color: '#b8d3c7' }}>
               © 2026 {t.appTitle} • {lang === 'hi' ? 'सर्वाधिकार सुरक्षित' : 'All Rights Reserved'}
             </div>
           </div>

@@ -43,6 +43,12 @@ export const FarmerAuthModal = ({ initialMode = 'login', onClose, onSuccess }) =
  const [email,setEmail]=useState(''),[password,setPassword]=useState('')
  const [loading,setLoading]=useState(false),[errorMsg,setErrorMsg]=useState(''),[result,setResult]=useState(null)
  const hi=lang==='hi'
+ const [cooldown,setCooldown] = useState(false)
+ useEffect(() => {
+   if (!cooldown) return
+   const timer = setTimeout(() => setCooldown(false), 60000)
+   return () => clearTimeout(timer)
+ }, [cooldown])
  const notice = React.useRef(null)
  useEffect(() => {
    if (errorMsg || result) {
@@ -57,7 +63,9 @@ export const FarmerAuthModal = ({ initialMode = 'login', onClose, onSuccess }) =
    setMode(next)
  }
  async function submit(e){
-  e.preventDefault();setLoading(true);setErrorMsg('');setResult(null)
+  e.preventDefault()
+  if (loading || (mode === 'register' && cooldown)) return
+  setLoading(true);setErrorMsg('');setResult(null)
   try{
    const credentials={email:email.trim(),password}
    const {data,error}=mode==='register'?await db.auth.signUp({...credentials,options:{emailRedirectTo:location.origin+'/',data:{full_name:fullName.trim()}}}):await db.auth.signInWithPassword(credentials)
@@ -77,7 +85,16 @@ export const FarmerAuthModal = ({ initialMode = 'login', onClose, onSuccess }) =
    const user=await profile()
    if(!user)throw Error('Please sign in again')
    onSuccess?.(user);onClose()
-  }catch(err){setErrorMsg(err.message)}finally{setLoading(false)}
+   } catch (err) {
+    if (mode === 'register' && (err.code === 'over_email_send_rate_limit' || /email rate limit exceeded/i.test(err.message))) {
+      setCooldown(true)
+      setErrorMsg(hi
+        ? 'ईमेल भेजने की सीमा पूरी हो गई है। पंजीकरण की पुष्टि नहीं हुई। पहले अपने इनबॉक्स और स्पैम में पुराना लिंक देखें। खाता पहले से है तो लॉग इन करें। वरना बाद में फिर कोशिश करें।'
+        : 'Email limit reached. Registration is unconfirmed. Check your inbox and spam for an earlier link. If you already have an account, log in. Otherwise, try again later.')
+    } else {
+      setErrorMsg(err.message)
+    }
+  } finally { setLoading(false) }
  }
  const fields=<div className="form-grid-2">
  <label className="form-label">{hi?'ईमेल':'Email'}<input className="form-input" autoComplete="email" required type="email" value={email} onChange={e=>setEmail(e.target.value)}/></label>
@@ -314,9 +331,9 @@ export const FarmerAuthModal = ({ initialMode = 'login', onClose, onSuccess }) =
               </div>
             </div>
 
-            <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={loading}>
+            <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={loading || cooldown}>
               <CheckCircle2 size={18} />
-              {loading?t.loading:hi?'पंजीकरण करें':'Register'}
+              {loading ? t.loading : cooldown ? (hi ? 'कृपया प्रतीक्षा करें' : 'Please wait') : hi ? 'पंजीकरण करें' : 'Register'}
             </button>
 
             <div style={{ textAlign: 'center', marginTop: '14px' }}>

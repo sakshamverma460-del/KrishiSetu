@@ -19,7 +19,6 @@ import {
   PhoneCall, 
   CheckCircle, 
   FileText, 
-  Search, 
   Scale, 
   TrendingDown, 
   FlaskConical, 
@@ -32,12 +31,6 @@ export const LandingPage = ({ setActiveTab, openAuthModal }) => {
   const [commodities, setCommodities] = useState([]);
   const [farmerTokens, setFarmerTokens] = useState([]);
   const [analyticsKpis, setAnalyticsKpis] = useState(null);
-
-  // Public quick status search state
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState(null);
-  const [isSearching, setIsSearching] = useState(false);
-  const [searchError, setSearchError] = useState('');
 
   // Fetch commodities & role data on mount
   useEffect(() => {
@@ -71,28 +64,6 @@ export const LandingPage = ({ setActiveTab, openAuthModal }) => {
       fetchKpis();
     }
   }, [user, role]);
-
-  // Handle public token/payment search
-  const handleSearch = async (e) => {
-    e?.preventDefault();
-    if (!searchQuery.trim()) {
-      setSearchError(lang === 'hi' ? 'कृपया टोकन नंबर या 10 अंकों का मोबाइल नंबर दर्ज करें' : 'Please enter a token number or 10-digit mobile number');
-      return;
-    }
-
-    setIsSearching(true);
-    setSearchError('');
-    setSearchResults(null);
-
-    const res = await apiRequest(`/tokens/search?q=${encodeURIComponent(searchQuery.trim())}`);
-    setIsSearching(false);
-
-    if (res.success && res.tokens && res.tokens.length > 0) {
-      setSearchResults(res.tokens);
-    } else {
-      setSearchError(lang === 'hi' ? 'कोई टोकन या भुगतान रिकॉर्ड नहीं मिला। कृपया पुनः जांचें।' : 'No records found for this query. Please verify and try again.');
-    }
-  };
 
   // Active farmer token if any
   const activeFarmerToken = farmerTokens.find(t => t.status !== 'PROCURED' && t.status !== 'CANCELLED') || farmerTokens[0];
@@ -552,7 +523,7 @@ export const LandingPage = ({ setActiveTab, openAuthModal }) => {
               marginBottom: '14px'
             }}>
               <ShieldCheck size={14} color="#86efac" />
-              {t.sihBadge} • {t.govMinistry}
+              {lang==='hi'?'कृषिसेतु • छात्र प्रोटोटाइप • सरकारी पोर्टल नहीं':'KrishiSetu • Student prototype • Not a government portal'}
             </div>
 
             <h1 style={{ fontSize: 'clamp(1.5rem, 5vw, 2.3rem)', fontWeight: '900', lineHeight: '1.2', marginBottom: '12px', letterSpacing: '-0.5px' }}>
@@ -596,114 +567,11 @@ export const LandingPage = ({ setActiveTab, openAuthModal }) => {
             </div>
           </div>
 
-          {/* Quick Search Widget for Public / Farmers */}
-          <div style={{
-            background: 'rgba(255, 255, 255, 0.1)',
-            backdropFilter: 'blur(10px)',
-            border: '1.5px solid rgba(255, 255, 255, 0.25)',
-            borderRadius: '16px',
-            padding: '16px 18px',
-            marginTop: '4px',
-            width: '100%',
-            boxSizing: 'border-box'
-          }}>
-            <div style={{ fontSize: '0.92rem', fontWeight: '800', color: '#ffffff', marginBottom: '2px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Search size={16} color="#86efac" />
-              {t.quickSearchTitle}
-            </div>
-            <div style={{ fontSize: '0.78rem', color: '#dcfce7', marginBottom: '10px' }}>
-              {t.quickSearchSub}
-            </div>
-
-            <form onSubmit={handleSearch} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', width: '100%' }}>
-              <input
-                type="text"
-                placeholder={lang === 'hi' ? 'टोकन नंबर (उदा. TK-2026-0801) या मोबाइल नंबर' : 'Enter Token ID (e.g. TK-2026-0801) or Mobile Number'}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                style={{
-                  flex: '1 1 200px',
-                  padding: '10px 14px',
-                  borderRadius: '10px',
-                  border: '1.5px solid #cbd5e1',
-                  background: '#ffffff',
-                  color: '#0f172a',
-                  fontSize: '0.9rem',
-                  fontWeight: '600',
-                  boxSizing: 'border-box'
-                }}
-              />
-              <button
-                type="submit"
-                disabled={isSearching}
-                className="btn btn-primary"
-                style={{ background: '#22c55e', color: '#064e3b', fontWeight: '800', padding: '10px 18px' }}
-              >
-                {isSearching ? t.loading : t.quickSearchBtn}
-              </button>
-            </form>
-
-            {searchError && (
-              <div style={{ marginTop: '10px', color: '#fca5a5', fontSize: '0.85rem', fontWeight: '600' }}>
-                ⚠️ {searchError}
-              </div>
-            )}
-
-            {/* Quick Search Result Cards */}
-            {searchResults && searchResults.length > 0 && (
-              <div style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                {searchResults.map((tk) => (
-                  <div key={tk.id} style={{
-                    background: '#ffffff',
-                    borderRadius: '12px',
-                    padding: '14px 18px',
-                    color: '#0f172a',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    flexWrap: 'wrap',
-                    gap: '12px',
-                    boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)'
-                  }}>
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <strong style={{ fontSize: '1rem', color: '#15803d' }}>{tk.token_number}</strong>
-                        <span className="status-badge" style={{
-                          background: tk.status === 'PROCURED' ? '#dcfce7' : '#fef3c7',
-                          color: tk.status === 'PROCURED' ? '#15803d' : '#b45309',
-                          fontWeight: '700'
-                        }}>
-                          {tk.status}
-                        </span>
-                      </div>
-                      <div style={{ fontSize: '0.84rem', color: '#64748b', marginTop: '2px' }}>
-                        {tk.farmer_name} • {tk.centre_name} • {lang === 'hi' ? tk.crop_name_hi : tk.crop_name_en} ({tk.estimated_quantity_qtl} Qtl)
-                      </div>
-                      <div style={{ fontSize: '0.78rem', color: '#0f172a', marginTop: '2px' }}>
-                        {lang === 'hi' ? 'तारीख:' : 'Date:'} {tk.slot_date} ({tk.slot_time_window}) • {lang === 'hi' ? 'काउंटर:' : 'Counter:'} #{tk.assigned_counter}
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                      <button
-                        className="btn btn-sm btn-primary"
-                        onClick={() => setActiveTab('live_queue')}
-                      >
-                        <Radio size={14} />
-                        {lang === 'hi' ? 'लाइव कतार' : 'Live Queue'}
-                      </button>
-                      <button
-                        className="btn btn-sm btn-secondary"
-                        onClick={() => setActiveTab('payment_status')}
-                      >
-                        <CreditCard size={14} />
-                        {lang === 'hi' ? 'भुगतान स्थिति' : 'Payment Status'}
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+          <div style={{background:'rgba(255,255,255,.12)',border:'1px solid #ffffff55',padding:18,borderRadius:16}}>
+            <strong>{lang==='hi'?'पहली बार आए हैं?':'First visit?'}</strong>
+            <p style={{margin:'8px 0 14px'}}>{lang==='hi'?'एक नमूना टोकन से तौल, रसीद और भुगतान समझें।':'Follow a sample token through weighing, receipt and payment. No login needed.'}</p>
+            <a href="#demo" className="btn btn-primary" style={{background:'#fff',color:'#14532d'}}>{lang==='hi'?'डेमो देखें →':'Try the demo →'}</a>
+            <button className="btn btn-secondary" style={{margin:6}} onClick={()=>openAuthModal('login')}>{lang==='hi'?'अपना टोकन देखें':'My token'}</button>
           </div>
         </section>
       )}

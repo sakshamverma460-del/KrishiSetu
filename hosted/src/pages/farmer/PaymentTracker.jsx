@@ -1,3 +1,4 @@
+import { Journey } from '../../components/Journey'
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
@@ -18,11 +19,11 @@ import {
   ArrowRight
 } from 'lucide-react';
 
-export const PaymentTracker = ({ setActiveTab }) => {
+export const PaymentTracker = ({ setActiveTab, openAuthModal }) => {
   const { lang, t } = useLanguage();
   const { user } = useAuth();
 
-  const [searchQuery, setSearchQuery] = useState(user?.mobile_number || '');
+  const [searchQuery, setSearchQuery] = useState('');
   const [userTokens, setUserTokens] = useState([]);
   const [loading, setLoading] = useState(false);
   const [paymentData, setPaymentData] = useState(null);
@@ -31,28 +32,20 @@ export const PaymentTracker = ({ setActiveTab }) => {
 
   // Fetch logged in farmer's real tokens from database
   useEffect(() => {
-    if (user?.mobile_number) {
-      setSearchQuery(user.mobile_number);
-      handleSearch(user.mobile_number);
-
-      const fetchUserTokens = async () => {
-        const res = await apiRequest('/tokens/my-tokens');
-        if (res.success && res.tokens) {
-          setUserTokens(res.tokens);
-        }
-      };
-      fetchUserTokens();
-    } else {
-      setSearchQuery('');
-      setPaymentData(null);
-      setUserTokens([]);
-    }
+    let current = true;
+    setSearchQuery('');
+    setPaymentData(null);
+    setUserTokens([]);
+    if (user?.role === 'farmer') apiRequest('/tokens/my-tokens').then(res => {
+      if (current && res.success) setUserTokens(res.tokens || []);
+    });
+    return () => { current = false; };
   }, [user]);
 
   const handleSearch = async (queryToSearch) => {
     const q = queryToSearch !== undefined ? queryToSearch : searchQuery;
     if (!q || q.trim() === '') {
-      setErrorMsg(lang === 'hi' ? 'कृपया टोकन संख्या या मोबाइल नंबर दर्ज करें' : 'Please enter Token or Mobile Number');
+      setErrorMsg(lang === 'hi' ? 'कृपया टोकन या रसीद संख्या दर्ज करें' : 'Please enter a token or receipt number');
       return;
     }
 
@@ -85,6 +78,7 @@ export const PaymentTracker = ({ setActiveTab }) => {
     };
   }, [searchQuery]);
 
+  if (!user) return <Journey hi={lang === 'hi'} login={openAuthModal} compare={() => {location.hash='mandis'}} />;
   return (
     <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '28px' }}>
       {/* Header */}
@@ -101,8 +95,8 @@ export const PaymentTracker = ({ setActiveTab }) => {
       {/* Search Bar Card */}
       <div className="card" style={{ padding: '24px' }}>
         <form onSubmit={(e) => { e.preventDefault(); handleSearch(); }}>
-          <label className="form-label">{lang === 'hi' ? 'टोकन संख्या या पंजीकृत मोबाइल नंबर द्वारा खोजें' : 'Search by Token Number or Mobile'}</label>
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <label className="form-label">{lang === 'hi' ? 'टोकन या रसीद संख्या' : 'Token or receipt number'}</label>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <input 
               type="text" 
               className="form-input"
@@ -139,31 +133,6 @@ export const PaymentTracker = ({ setActiveTab }) => {
             </div>
           )}
 
-          {/* If Guest (Not Logged in), show general sample lookup */}
-          {!user && (
-            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '12px', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: '700' }}>
-                {lang === 'hi' ? 'नमूना टोकन खोज:' : 'Sample Lookup:'}
-              </span>
-              {[
-                { label: 'Token TK-2026-0801', val: 'TK-2026-0801' },
-                { label: 'Token TK-2026-0802', val: 'TK-2026-0802' }
-              ].map((chip) => (
-                <button
-                  key={chip.val}
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  style={{ fontSize: '0.78rem', padding: '4px 10px' }}
-                  onClick={() => {
-                    setSearchQuery(chip.val);
-                    handleSearch(chip.val);
-                  }}
-                >
-                  {chip.label}
-                </button>
-              ))}
-            </div>
-          )}
         </form>
 
         {errorMsg && (
@@ -180,7 +149,7 @@ export const PaymentTracker = ({ setActiveTab }) => {
                 <Clock size={36} color="#0284c7" style={{ margin: '0 auto 8px' }} />
                 <h4 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#0f172a' }}>
                   {lang === 'hi'
-                    ? `नमस्ते ${user.full_name}, इस नंबर (${searchQuery}) पर अभी कोई खरीद/भुगतान रिकॉर्ड नहीं है।`
+                    ? `नमस्ते ${user.full_name}, इस टोकन (${searchQuery}) पर अभी कोई खरीद/भुगतान रिकॉर्ड नहीं है।`
                     : `Namaste ${user.full_name}, no procurement or payout record exists yet for ${searchQuery}.`}
                 </h4>
                 <p style={{ fontSize: '0.85rem', color: '#64748b', marginTop: '6px', maxWidth: '600px', margin: '6px auto 16px' }}>

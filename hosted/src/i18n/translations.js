@@ -65,8 +65,8 @@ export const translations = {
     newFarmerPrompt: 'New Farmer? Click here to Register for Free',
 
     // Hero & Landing
-    heroTitle: 'Smart Crop Procurement & Zero-Waiting Queue Management',
-    heroSubtitle: 'Eliminating long queues at Mandis with AI-powered time slot allocation, real-time live queue tracking, digital grain quality inspection, and instant Direct Benefit Transfer (DBT) payment settlement.',
+    heroTitle: 'Plan your mandi visit before leaving home',
+    heroSubtitle: 'Compare slots, plan your departure and track a demo procurement. Prices and payments are illustrative.',
     btnBookSlotNow: 'Book Procurement Slot',
     btnTrackLiveQueue: 'View Live Mandi Queue',
     btnTrackPayment: 'Track Payment Status',
@@ -125,9 +125,9 @@ export const translations = {
     // Book Slot Wizard
     bookSlotTitle: 'Book Procurement Slot',
     bookSlotSubtitle: 'Select your preferred Mandi, crop details, and convenient reporting time.',
-    step1Title: '1. Select Mandi Location',
+    step1Title: '1. Select date and mandi',
     step2Title: '2. Crop & Produce Details',
-    step3Title: '3. Select Date & Slot Window',
+    step3Title: '3. Choose a time',
     step4Title: '4. Transport & Vehicle Details',
     stateLabel: 'State',
     districtLabel: 'District',
@@ -185,8 +185,8 @@ export const translations = {
 
     // Payment Status Tracker
     paymentTrackerTitle: 'Farmer Payment & DBT Status Tracker',
-    paymentTrackerSubtitle: 'Track your MSP procurement payout from Mandi weighment to bank transfer.',
-    searchPlaceholder: 'Enter Token No (e.g. TK-2026-0801) or 10-digit Mobile Number',
+    paymentTrackerSubtitle: 'Check the status of a demo procurement. No bank transfers are made.',
+    searchPlaceholder: 'KS-000001 or JF-1',
     btnTrackNow: 'Track Status',
     paymentPipelineTitle: 'Procurement & Payment Lifecycle',
     stage1Name: 'J-Form Generated',
@@ -329,8 +329,8 @@ export const translations = {
     newFarmerPrompt: 'नए किसान हैं? यहाँ निःशुल्क पंजीकरण करें',
 
     // Hero & Landing
-    heroTitle: 'स्मार्ट फसल खरीद एवं कतार-मुक्त मंडी प्रबंधन प्रणाली',
-    heroSubtitle: 'मंडियों में लंबी कतारों को समाप्त करने हेतु स्वचालित समय स्लॉट बुकिंग, घर बैठे लाइव कतार ट्रैकिंग, डिजिटल गुणवत्ता जांच एवं सीधे बैंक खाते में त्वरित डीबीटी (DBT) भुगतान।',
+    heroTitle: 'घर से निकलने से पहले मंडी की योजना बनाएँ',
+    heroSubtitle: 'मंडी के स्लॉट मिलाएँ, निकलने का समय जानें और नमूना खरीद देखें। भाव और भुगतान केवल उदाहरण हैं।',
     btnBookSlotNow: 'फसल खरीद स्लॉट बुक करें',
     btnTrackLiveQueue: 'लाइव कतार देखें',
     btnTrackPayment: 'भुगतान स्थिति जांचें',
@@ -389,9 +389,9 @@ export const translations = {
     // Book Slot Wizard
     bookSlotTitle: 'खरीद स्लॉट बुक करें',
     bookSlotSubtitle: 'अपनी नजदीकी मंडी, फसल का प्रकार, मात्रा और आने का समय चुनें।',
-    step1Title: '1. मंडी का चयन करें',
+    step1Title: '1. तारीख और मंडी चुनें',
     step2Title: '2. फसल एवं उपज का विवरण',
-    step3Title: '3. दिनांक एवं समय स्लॉट चुनें',
+    step3Title: '3. समय चुनें',
     step4Title: '4. वाहन एवं परिवहन का विवरण',
     stateLabel: 'राज्य',
     districtLabel: 'जिला',
@@ -449,8 +449,8 @@ export const translations = {
 
     // Payment Status Tracker
     paymentTrackerTitle: 'किसान भुगतान एवं डीबीटी स्थिति ट्रैकर',
-    paymentTrackerSubtitle: 'मंडी तौल से लेकर बैंक खाते में राशि जमा होने तक हर चरण की लाइव स्थिति देखें।',
-    searchPlaceholder: 'टोकन नंबर (उदा. TK-2026-0801) या 10 अंकों का मोबाइल नंबर दर्ज करें',
+    paymentTrackerSubtitle: 'नमूना खरीद की स्थिति देखें। असली पैसे नहीं भेजे जाते।',
+    searchPlaceholder: 'KS-000001 या JF-1',
     btnTrackNow: 'स्थिति देखें',
     paymentPipelineTitle: 'खरीद एवं भुगतान जीवनचक्र',
     stage1Name: 'जे-फॉर्म जारी हुआ',

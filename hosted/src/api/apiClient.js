@@ -1,3 +1,4 @@
+import { findTicket, activeLine } from './queue'
 import { compareCentres } from './availability'
 import { createClient } from '@supabase/supabase-js';
 import QRCode from 'qrcode';
@@ -72,11 +73,12 @@ export async function apiRequest(endpoint,method='GET',b={}){
  }
  if(p.startsWith('/queue/')){
  const own=await list(),rows=await board()
- const selected=own.find(t=>t.id===id)
+ const selected=parts[2]==='farmer' ? findTicket(own,parts[3]) : null
  const cid=parts[2]==='farmer'?centreId(selected?.centre):id
  const items=rows.filter(t=>centreId(t.centre)===cid&&t.day===day()).map(t=>format(own.find(x=>x.id===t.id)||t))
- const waitingQueue=items.filter(t=>t.status==='BOOKED').map((t,i)=>({...t,eta_minutes:10*i,queue_position:i+1}))
- const currentlyServing=items.filter(t=>['IN_INSPECTION','WEIGHED'].includes(t.status))
+ const line=activeLine(items)
+ const currentlyServing=line.filter(t=>t.status!=='BOOKED')
+ const waitingQueue=line.slice(currentlyServing.length).map((t,i)=>({...t,eta_minutes:10*(i+currentlyServing.length),queue_position:i+1}))
  if(p==='/queue/checkin'){
  const found=own.find(t=>tokenNumber(t.id)===b.token_number)
  if(!found||found.day!==day())return fail('No matching token for today')
@@ -90,7 +92,8 @@ export async function apiRequest(endpoint,method='GET',b={}){
  }
  if(parts[2]==='farmer'){
  if(!selected)return fail('No token')
- const i=items.filter(t=>['IN_INSPECTION','WEIGHED','BOOKED'].includes(t.status)).findIndex(t=>t.id===id)
+ const i=line.findIndex(t=>t.id===selected.id)
+ if(i<0)return fail('No active token today')
  return ok({token:format(selected),queuePosition:{farmersAhead:Math.max(i,0),etaMinutes:Math.max(i,0)*10,counter:1,isMyTurnSoon:i>=0&&i<=1}})
  }
  return ok({centre:centres[cid-1],currentlyServing,waitingQueue,stats:{total_tokens:items.length,waiting_count:waitingQueue.length,completed_count:items.filter(t=>t.status==='PROCURED').length}})

@@ -16,13 +16,15 @@ import {
   RefreshCw
 } from 'lucide-react';
 
-export const LiveQueueTracker = ({ preSelectedToken }) => {
+export const LiveQueueTracker = ({ preSelectedToken, openAuthModal }) => {
   const { lang, t } = useLanguage();
   const { user } = useAuth();
 
   const [centres, setCentres] = useState([]);
   const [selectedCentreId, setSelectedCentreId] = useState(preSelectedToken?.centre_id || 1);
-  const [queueData, setQueueData] = useState(null);
+  const [response, setQueueData] = useState(null);
+  const queueData = response?.centre?.id === selectedCentreId ? response : null;
+  const sequence = React.useRef(0);
   const [myQueueStatus, setMyQueueStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTokenId, setActiveTokenId] = useState(preSelectedToken?.token_number || '');
@@ -60,22 +62,26 @@ export const LiveQueueTracker = ({ preSelectedToken }) => {
   // Fetch Centre Queue Data
   const fetchQueueData = async () => {
     if (!selectedCentreId) return;
+    const request = ++sequence.current;
     setLoading(true);
     const res = await apiRequest(`/queue/centre/${selectedCentreId}`);
-    if (res.success) {
-      setQueueData(res);
-    }
+    if (request !== sequence.current) return;
+    setQueueData(res.success ? res : null);
     setLoading(false);
   };
 
   // Fetch Farmer Personal Status
+  const personalRequest = React.useRef(0);
   const fetchMyStatus = async () => {
-    if (!activeTokenId) {
+    const request = ++personalRequest.current;
+    const token = activeTokenId.trim().toUpperCase();
+    if (!user || !/^(KS-\d{6,}|\d+)$/.test(token)) {
       setMyQueueStatus(null);
       return;
     }
-    const res = await apiRequest(`/queue/farmer/${activeTokenId}`);
-    if (res.success) {
+    const res = await apiRequest(`/queue/farmer/${token}`);
+    if (request !== personalRequest.current) return;
+    if (res.success && res.token.centre_id === selectedCentreId) {
       setMyQueueStatus(res);
     } else {
       setMyQueueStatus(null);
@@ -84,7 +90,6 @@ export const LiveQueueTracker = ({ preSelectedToken }) => {
 
   useEffect(() => {
     fetchQueueData();
-    fetchMyStatus();
 
     // Join Socket room for this centre
     socket.emit('join_centre', selectedCentreId);
@@ -92,7 +97,6 @@ export const LiveQueueTracker = ({ preSelectedToken }) => {
     // Socket Event Listeners for Live Updates
     const handleUpdate = () => {
       fetchQueueData();
-      fetchMyStatus();
     };
 
     socket.on('queue_updated', handleUpdate);
@@ -105,7 +109,18 @@ export const LiveQueueTracker = ({ preSelectedToken }) => {
       socket.off('new_token_booked', handleUpdate);
       socket.emit('leave_centre', selectedCentreId);
     };
-  }, [selectedCentreId, activeTokenId]);
+  }, [selectedCentreId, user?.id]);
+
+  useEffect(() => {
+    setMyQueueStatus(null);
+    const timer = setTimeout(fetchMyStatus, 300);
+    socket.on('queue_updated', fetchMyStatus);
+    return () => {
+      clearTimeout(timer);
+      personalRequest.current++;
+      socket.off('queue_updated', fetchMyStatus);
+    };
+  }, [selectedCentreId, activeTokenId, user?.id]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
@@ -116,7 +131,7 @@ export const LiveQueueTracker = ({ preSelectedToken }) => {
             <Radio size={28} color="#ef4444" />
             {t.liveQueueTitle}
           </h1>
-          <p className="page-subtitle">{t.liveQueueSubtitle}</p>
+          <p className="page-subtitle">{lang === 'hi' ? 'डेमो • अनुमानित प्रतीक्षा हर टोकन के लिए 10 मिनट पर आधारित है।' : 'Demo • Estimated waits assume 10 minutes per token.'}</p>
         </div>
 
         {/* Centre Dropdown & Refresh */}
@@ -143,6 +158,8 @@ export const LiveQueueTracker = ({ preSelectedToken }) => {
         </div>
       </div>
 
+      {!queueData ? <p role="status">{loading ? t.loading :
+        (lang === 'hi' ? 'कतार की जानकारी नहीं मिली। फिर जाँचें।' : 'Queue unavailable. Please refresh.')}</p> : <>
       {/* Hero Live Queue Board (Mandi Digital Display) */}
       <div className="queue-hero-board">
         <div className="queue-hero-header">
@@ -152,7 +169,7 @@ export const LiveQueueTracker = ({ preSelectedToken }) => {
               {lang === 'hi' ? 'लाइव मंडी प्रसारण' : 'LIVE MANDI FEED'}
             </span>
             <h2 style={{ fontSize: '1.7rem', fontWeight: '900', marginTop: '6px' }}>
-              {queueData?.centre?.centre_name || 'Karnal Grain Mandi Main Yard'}
+              {queueData?.centre?.centre_name || (lang === 'hi' ? 'जानकारी की प्रतीक्षा' : 'Awaiting centre data')}
             </h2>
             <div style={{ fontSize: '0.85rem', color: '#a7f3d0' }}>
               {queueData?.centre?.district}, {queueData?.centre?.state} • {queueData?.centre?.total_counters} {lang === 'hi' ? 'सक्रिय काउंटर' : 'Active Counters'}
@@ -186,7 +203,7 @@ export const LiveQueueTracker = ({ preSelectedToken }) => {
                   Counter #{queueData.currentlyServing[0].assigned_counter || 1} • {queueData.currentlyServing[0].crop_name_en}
                 </div>
                 <div style={{ fontSize: '0.8rem', color: '#e2e8f0', marginTop: '6px' }}>
-                  {queueData.currentlyServing[0].farmer_name}
+                  {queueData.currentlyServing[0].slot_time_window} IST
                 </div>
               </div>
             ) : (
@@ -231,7 +248,9 @@ export const LiveQueueTracker = ({ preSelectedToken }) => {
             <Radio size={22} color="#15803d" />
             {t.yourQueueStatus}
           </div>
-          {/* Fast Token Selector */}
+          {!user ? <button className="btn btn-secondary" onClick={() => openAuthModal('login')}>
+            {lang === 'hi' ? 'अपने टोकन के लिए लॉगिन करें' : 'Sign in for your token'}
+          </button> : (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '0.8rem', color: '#64748b' }}>{lang === 'hi' ? 'मेरा टोकन:' : 'My Token:'}</span>
             <input 
@@ -240,12 +259,12 @@ export const LiveQueueTracker = ({ preSelectedToken }) => {
               style={{ width: '150px', padding: '4px 10px', fontSize: '0.85rem', fontWeight: '700' }}
               value={activeTokenId}
               onChange={(e) => setActiveTokenId(e.target.value)}
-              placeholder="TK-2026-0804"
+              placeholder="KS-000001"
             />
-          </div>
+          </div>)}
         </div>
 
-        {myQueueStatus ? (
+        {user && myQueueStatus ? (
           <div>
             {/* Status Alert Highlight */}
             {myQueueStatus.queuePosition?.isMyTurnSoon && (
@@ -326,9 +345,9 @@ export const LiveQueueTracker = ({ preSelectedToken }) => {
           <div style={{ textAlign: 'center', padding: '36px 20px', color: '#64748b' }}>
             <Clock size={32} color="#94a3b8" style={{ margin: '0 auto 8px' }} />
             <h4 style={{ fontSize: '1rem', fontWeight: '700', color: '#0f172a' }}>
-              {user 
-                ? (lang === 'hi' ? `नमस्ते ${user.full_name}, आज के लिए आपका कोई सक्रिय टोकन नहीं है।` : `Namaste ${user.full_name}, you have no active token for today.`)
-                : (lang === 'hi' ? 'लाइव कतार स्थिति देखने हेतु अपना टोकन नंबर दर्ज करें।' : 'Enter your Token ID above to see live queue position.')}
+              {user
+                ? (lang === 'hi' ? 'आज के लिए इस मंडी का सक्रिय टोकन दर्ज करें।' : 'Enter an active token for this mandi and date.')
+                : (lang === 'hi' ? 'अपनी बारी देखने के लिए लॉगिन करें।' : 'Your queue position is available after sign-in.')}
             </h4>
             <p style={{ fontSize: '0.82rem', marginTop: '4px' }}>
               {lang === 'hi' ? 'मंडी में अपनी बारी प्राप्त करने के लिए "स्लॉट बुक करें" पर जाएं।' : 'Book a slot to receive your live digital token and queue ETA.'}
@@ -351,7 +370,7 @@ export const LiveQueueTracker = ({ preSelectedToken }) => {
             <thead>
               <tr>
                 <th>{t.tokenNumberLabel}</th>
-                <th>{t.farmerNameLabel}</th>
+
                 <th>{t.cropLabel}</th>
                 <th>{t.reportingWindowLabel}</th>
                 <th>{t.assignedCounterLabel}</th>
@@ -366,7 +385,7 @@ export const LiveQueueTracker = ({ preSelectedToken }) => {
                     <td>
                       <strong style={{ color: '#15803d' }}>{item.token_number}</strong>
                     </td>
-                    <td>{item.farmer_name}</td>
+
                     <td>{lang === 'hi' ? item.crop_name_hi : item.crop_name_en} ({item.estimated_quantity_qtl} Qtl)</td>
                     <td>{item.slot_time_window}</td>
                     <td>Counter #{item.assigned_counter}</td>
@@ -382,7 +401,7 @@ export const LiveQueueTracker = ({ preSelectedToken }) => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="7" style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
+                  <td colSpan="6" style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
                     {lang === 'hi' ? 'कतार में कोई प्रतीक्षा नहीं है।' : 'No tokens in queue at this moment.'}
                   </td>
                 </tr>
@@ -391,6 +410,7 @@ export const LiveQueueTracker = ({ preSelectedToken }) => {
           </table>
         </div>
       </div>
+      </>}
     </div>
   );
 };

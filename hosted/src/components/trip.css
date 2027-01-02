@@ -1,0 +1,13 @@
+.ks-trip,.ks-journey section {background:#103f33;color:#fff;border-radius:18px;padding:clamp(16px,3vw,26px);margin:20px 0}
+.ks-trip h2,.ks-trip button {display:flex;align-items:center;gap:9px;font-size:1.12rem;color:white}
+.ks-trip p,.ks-journey p {margin:10px 0;line-height:1.55}
+.ks-trip small,.ks-journey section b {color:#ffe09a}
+.ks-trip strong {display:block;font-size:clamp(1.1rem,3vw,1.5rem)}
+.ks-trip button {margin:14px 0;background:#ffdb88;color:#173529;font-size:1rem;border:none;border-radius:10px;padding:12px;cursor:pointer}
+.ks-inputs,.ks-steps {display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));margin:16px 0}
+.ks-inputs input,.ks-inputs select {display:block;width:100%;min-width:0;background:white;border:0;padding:10px;margin-top:6px;border-radius:8px;font:inherit;color:#18352b}
+.ks-journey {max-width:800px;margin:24px auto;padding:clamp(16px,4vw,32px)}
+.ks-journey>small {color:#885013;font-weight:bold}
+.ks-steps button {cursor:pointer;padding:12px;color:#155332;background:white;border:1px solid #aecabb;border-radius:10px;font:inherit}
+.ks-steps button[aria-pressed=true] {color:white;background:#166534}
+.ks-journey hr {border:0;border-top:1px solid #d7e6df;margin:20px 0}

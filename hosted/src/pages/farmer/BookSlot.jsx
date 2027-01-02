@@ -1,3 +1,4 @@
+import { Trip } from '../../components/Trip'
 import { MandiChoice } from '../../components/MandiChoice';
 import { indiaDate } from '../../api/availability';
 import React, { useState, useEffect } from 'react';
@@ -23,7 +24,7 @@ export const BookSlot = ({ setActiveTab, openAuthModal }) => {
   const { lang, t } = useLanguage();
   const { user } = useAuth();
 
-  const [centres, setCentres] = useState([]);
+
   const [commodities, setCommodities] = useState([]);
   const [selectedCentre, setSelectedCentre] = useState('');
   const [selectedCommodity, setSelectedCommodity] = useState('');
@@ -53,7 +54,7 @@ export const BookSlot = ({ setActiveTab, openAuthModal }) => {
       ]);
 
       if (centresRes.success && centresRes.centres) {
-        setCentres(centresRes.centres);
+
         if (centresRes.centres.length > 0) {
           setSelectedCentre(centresRes.centres[0].id.toString());
         }
@@ -158,6 +159,7 @@ export const BookSlot = ({ setActiveTab, openAuthModal }) => {
           <MandiChoice options={options} selected={selectedCentre} hi={hi} disabled={submitting}
             choose={id => {if (id !== selectedCentre) {setSelectedSlotWindow('');setSelectedCentre(id);setErrorMsg('');}}} />
           {options.length > 0 && <small>{hi ? 'बुकिंग के समय उपलब्धता फिर जाँची जाएगी।' : 'Availability is checked again when you book.'}</small>}
+      {options.some(c=>String(c.id)===selectedCentre) && <Trip centre={options.find(c=>String(c.id)===selectedCentre)} date={slotDate} checked={snapshot.time} hi={hi}/>}
   </>;
 
   if (!user) {

@@ -14,14 +14,14 @@ import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { PhoneCall, ShieldCheck, Heart, Sparkles, Building2 } from 'lucide-react';
 
 function AppContent() {
-  const [activeTab, selectTab] = useState(() => location.hash === '#mandis' ? 'book_slot' : 'landing');
+  const [activeTab, selectTab] = useState(() => location.hash === '#mandis' ? 'book_slot' : location.hash === '#demo' ? 'payment_status' : 'landing');
   const setActiveTab = tab => {
-    if (location.hash === '#mandis' && tab !== 'book_slot') history.replaceState(null, '', location.pathname + location.search);
+    if (['#mandis','#demo'].includes(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     selectTab(tab);
     window.scrollTo(0, 0);
   };
   React.useEffect(() => {
-    const navigate = () => selectTab(location.hash === '#mandis' ? 'book_slot' : 'landing');
+    const navigate = () => { window.scrollTo(0,0); selectTab(location.hash === '#mandis' ? 'book_slot' : location.hash === '#demo' ? 'payment_status' : 'landing'); };
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
   }, []);
@@ -58,8 +58,8 @@ function AppContent() {
           />
         )}
         {activeTab === 'book_slot' && <BookSlot setActiveTab={setActiveTab} openAuthModal={openAuthModal} />}
-        {activeTab === 'live_queue' && <LiveQueueTracker preSelectedToken={selectedTokenForQueue} />}
-        {activeTab === 'payment_status' && <PaymentTracker setActiveTab={setActiveTab} />}
+        {activeTab === 'live_queue' && <LiveQueueTracker openAuthModal={openAuthModal} preSelectedToken={selectedTokenForQueue} />}
+        {activeTab === 'payment_status' && <PaymentTracker setActiveTab={setActiveTab} openAuthModal={openAuthModal} />}
         {activeTab === 'centre_desk' && <CentreDashboard />}
         {activeTab === 'admin_analytics' && <AdminDashboard />}
       </main>
@@ -75,7 +75,7 @@ function AppContent() {
             } else if (loggedInUser?.role === 'admin') {
               setActiveTab('admin_analytics');
             } else {
-              if (activeTab !== 'book_slot') setActiveTab('farmer_dashboard');
+              if (!['book_slot','payment_status'].includes(activeTab)) setActiveTab('farmer_dashboard');
             }
           }}
         />

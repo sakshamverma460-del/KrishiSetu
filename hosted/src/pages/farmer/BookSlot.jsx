@@ -1,3 +1,5 @@
+import { MandiChoice } from '../../components/MandiChoice';
+import { indiaDate } from '../../api/availability';
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
@@ -17,7 +19,7 @@ import {
   Building2
 } from 'lucide-react';
 
-export const BookSlot = ({ setActiveTab }) => {
+export const BookSlot = ({ setActiveTab, openAuthModal }) => {
   const { lang, t } = useLanguage();
   const { user } = useAuth();
 
@@ -26,12 +28,18 @@ export const BookSlot = ({ setActiveTab }) => {
   const [selectedCentre, setSelectedCentre] = useState('');
   const [selectedCommodity, setSelectedCommodity] = useState('');
   const [quantity, setQuantity] = useState(40);
-  const [slotDate, setSlotDate] = useState(() => new Date().toISOString().split('T')[0]);
-  const [slots, setSlots] = useState([]);
+  const [slotDate, setSlotDate] = useState(() => indiaDate());
+  const [snapshot, setSnapshot] = useState(null);
+  const [revision, refresh] = useState(0);
+  const validDate = slotDate >= indiaDate() && slotDate <= indiaDate(31);
+  const current = validDate && snapshot?.date === slotDate && snapshot.revision === revision;
+  const options = current ? snapshot.options : [];
+  const slots = options.find(c => String(c.id) === selectedCentre)?.slots || [];
+  const hi = lang === 'hi';
   const [selectedSlotWindow, setSelectedSlotWindow] = useState('');
   const [vehicleType, setVehicleType] = useState('Tractor-Trolley');
   const [vehicleNumber, setVehicleNumber] = useState('UP 14 AB 1234');
-  const [loadingSlots, setLoadingSlots] = useState(false);
+  const loadingSlots = validDate && !current;
   const [submitting, setSubmitting] = useState(false);
   const [generatedToken, setGeneratedToken] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
@@ -62,26 +70,29 @@ export const BookSlot = ({ setActiveTab }) => {
     fetchData();
   }, []);
 
-  // Fetch slot availability whenever centre or date changes
+  // Compare all three centres from one board snapshot. Ignore late replies.
   useEffect(() => {
-    if (selectedCentre && slotDate) {
-      const fetchSlots = async () => {
-        setLoadingSlots(true);
-        const res = await apiRequest(`/centres/${selectedCentre}/slots?date=${slotDate}`);
-        if (res.success && res.slots) {
-          setSlots(res.slots);
-          const firstAvail = res.slots.find(s => s.is_available);
-          if (firstAvail) {
-            setSelectedSlotWindow(firstAvail.time_window);
-          } else {
-            setSelectedSlotWindow('');
-          }
-        }
-        setLoadingSlots(false);
-      };
-      fetchSlots();
-    }
-  }, [selectedCentre, slotDate]);
+    if (!validDate || (user && user.role !== 'farmer')) return;
+    let ignore = false;
+    apiRequest('/centres/slots?date=' + slotDate).then(res => {
+      if (ignore) return;
+      const options = res.success ? res.options : [];
+      setSnapshot({date: slotDate, revision, options, time: Date.now()});
+    });
+    return () => { ignore = true; };
+  }, [slotDate, revision, validDate, user?.role]);
+
+  useEffect(() => {
+    setSelectedSlotWindow(slots.find(s => s.is_available)?.time_window || '');
+  }, [selectedCentre, snapshot]);
+
+  function changeDate(date) {
+    setSelectedSlotWindow('');
+    setErrorMsg('');
+    setSnapshot(null);
+    setSlotDate(date);
+    if (date === slotDate) refresh(n => n + 1);
+  }
 
   // Selected commodity object & estimated value
   const currentComm = commodities.find(c => c.id.toString() === selectedCommodity.toString());
@@ -90,6 +101,12 @@ export const BookSlot = ({ setActiveTab }) => {
   // Handle Form Submit
   const handleBooking = async (e) => {
     e.preventDefault();
+    if (submitting || !current) return;
+    if (Date.parse(slotDate + 'T' + selectedSlotWindow + ':00+05:30') <= Date.now()) {
+      setErrorMsg(hi ? 'समय निकल गया। नया समय चुनें।' : 'That time has passed. Select a later slot.');
+      refresh(n => n + 1);
+      return;
+    }
     if (!selectedCentre || !selectedCommodity || !quantity || !slotDate || !selectedSlotWindow) {
       setErrorMsg(lang === 'hi' ? 'कृपया सभी आवश्यक फ़ील्ड भरें' : 'Please fill all required booking fields');
       return;
@@ -122,25 +139,44 @@ export const BookSlot = ({ setActiveTab }) => {
     }
   };
 
+  const comparison = <>
+          <label className="form-label" htmlFor="mandi-date">{t.slotDateLabel}</label>
+          <input id="mandi-date" className="form-input" type="date" required
+            min={indiaDate()} max={indiaDate(31)} value={slotDate} disabled={submitting}
+            onChange={e => changeDate(e.target.value)} />
+          <div className="mandi-actions" style={{marginTop:12}}>
+            <button type="button" disabled={submitting} onClick={() => changeDate(indiaDate(1))}>
+              {hi ? 'कल के स्लॉट देखें' : 'Check tomorrow'}
+            </button>
+            <button type="button" disabled={submitting || !validDate} onClick={() => refresh(n => n + 1)}>
+              {hi ? 'फिर जाँचें' : 'Refresh'}
+            </button>
+            <span role="status">{!validDate ? (hi ? 'आज से अगले 31 दिनों तक की तारीख चुनें' : 'Choose today or up to 31 days ahead')
+              : loadingSlots ? t.loading : !options.length ? (hi ? 'जानकारी नहीं मिली। फिर जाँचें।' : 'Unable to check slots. Please refresh.')
+              : (hi ? 'अंतिम जाँच ' : 'Checked at ') + new Date(snapshot.time).toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata'}) + ' IST'}</span>
+          </div>
+          <MandiChoice options={options} selected={selectedCentre} hi={hi} disabled={submitting}
+            choose={id => {if (id !== selectedCentre) {setSelectedSlotWindow('');setSelectedCentre(id);setErrorMsg('');}}} />
+          {options.length > 0 && <small>{hi ? 'बुकिंग के समय उपलब्धता फिर जाँची जाएगी।' : 'Availability is checked again when you book.'}</small>}
+  </>;
+
   if (!user) {
-    return (
-      <div className="card" style={{ textAlign: 'center', padding: '60px 20px', maxWidth: '600px', margin: '40px auto' }}>
-        <div style={{ background: '#dcfce7', width: '64px', height: '64px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', color: '#15803d' }}>
-          <CalendarPlus size={32} />
-        </div>
-        <h2 style={{ fontSize: '1.4rem', fontWeight: '800', color: '#0f172a' }}>
-          {lang === 'hi' ? 'स्लॉट बुक करने हेतु किसान लॉगिन करें' : 'Sign In to Book Procurement Slot'}
-        </h2>
-        <p style={{ color: '#64748b', fontSize: '0.9rem', marginTop: '8px', marginBottom: '24px' }}>
-          {lang === 'hi' ? 'मंडी में अपनी फसल बिक्री हेतु समय स्लॉट और डिजिटल क्यूआर टोकन प्राप्त करने के लिए कृपया पहले लॉगिन या पंजीकरण करें।' : 'Please sign in with your registered mobile number or create a new profile to book a time slot and get your digital QR token.'}
-        </p>
-        <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
-          <button className="btn btn-primary" onClick={() => setActiveTab('landing')}>
-            {lang === 'hi' ? 'होम पर जाएं' : 'Go to Home'}
-          </button>
-        </div>
+    return <section className="card" style={{maxWidth:900,margin:'24px auto',padding:'clamp(16px,4vw,32px)'}}>
+      <button type="button" className="btn btn-secondary" onClick={() => setActiveTab('landing')}>
+        {hi ? '← होम' : '← Home'}
+      </button>
+      <h1 style={{fontSize:'1.6rem',color:'#14532d',margin:'20px 0 8px'}}>
+        {hi ? 'मंडी के स्लॉट देखें' : 'Compare mandi slots'}
+      </h1>
+      <p style={{marginBottom:18,color:'#475569'}}>{hi ? 'डेमो • तारीख चुनकर तीनों मंडियों का पहला खाली समय देखें।' : 'Demo • Pick a date to compare the first available time at each mandi.'}</p>
+      {comparison}
+      <div className="mandi-actions" style={{marginTop:20}}>
+        <button type="button" onClick={() => openAuthModal('login')}>
+          {hi ? 'बुकिंग के लिए लॉगिन करें' : 'Sign in to book'}
+        </button>
+        <button type="button" onClick={() => openAuthModal('register')}>{t.navRegister}</button>
       </div>
-    );
+    </section>;
   }
 
   if (user.role !== 'farmer') {
@@ -181,28 +217,14 @@ export const BookSlot = ({ setActiveTab }) => {
         </div>
       </div>
 
-      <form onSubmit={handleBooking} className="card" style={{ padding: '32px' }}>
+      <form onSubmit={handleBooking} className="card" style={{ padding: 'clamp(14px, 4vw, 32px)' }}>
         {/* Step 1: Centre Selection */}
         <div style={{ marginBottom: '28px', borderBottom: '1px solid #e2e8f0', paddingBottom: '24px' }}>
           <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#15803d', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
             <MapPin size={20} />
             {t.step1Title}
           </h3>
-          <div className="form-group">
-            <label className="form-label">{t.mandiLabel}</label>
-            <select 
-              className="form-select" 
-              value={selectedCentre} 
-              onChange={(e) => setSelectedCentre(e.target.value)}
-              required
-            >
-              {centres.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.centre_name} — {c.district}, {c.state} ({c.total_counters} Counters)
-                </option>
-              ))}
-            </select>
-          </div>
+          {comparison}
         </div>
 
         {/* Step 2: Produce & Quantity */}
@@ -283,23 +305,12 @@ export const BookSlot = ({ setActiveTab }) => {
             {t.step3Title}
           </h3>
           
-          <div className="form-group">
-            <label className="form-label">{t.slotDateLabel}</label>
-            <input 
-              type="date" 
-              className="form-input" 
-              value={slotDate} 
-              min={new Date().toISOString().split('T')[0]}
-              onChange={(e) => setSlotDate(e.target.value)}
-              required
-            />
-          </div>
-
+          <p>{options.find(c => String(c.id) === selectedCentre)?.centre_name} · {slotDate} · IST</p>
           <label className="form-label" style={{ marginTop: '14px' }}>{t.selectSlotWindow}</label>
           {loadingSlots ? (
             <div style={{ padding: '20px', color: '#64748b' }}>{t.loading}</div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: '12px' }}>
               {slots.map((s) => (
                 <div 
                   key={s.time_window}
@@ -325,7 +336,7 @@ export const BookSlot = ({ setActiveTab }) => {
                     <strong style={{ 
                       color: s.remaining_capacity === 0 ? '#dc2626' : s.remaining_capacity <= 5 ? '#d97706' : '#15803d' 
                     }}>
-                      {s.remaining_capacity} / {s.max_capacity}
+                      {s.elapsed ? (hi ? 'समय बीता' : 'Elapsed') : s.remaining_capacity + ' / ' + s.max_capacity}
                     </strong>
                   </div>
                 </div>
@@ -379,7 +390,7 @@ export const BookSlot = ({ setActiveTab }) => {
         <button 
           type="submit" 
           className="btn btn-primary btn-lg btn-block" 
-          disabled={submitting || !selectedSlotWindow}
+          disabled={submitting || !slots.some(s => s.time_window === selectedSlotWindow && s.is_available)}
           style={{ fontSize: '1.1rem' }}
         >
           <QrCode size={22} />

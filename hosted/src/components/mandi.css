@@ -1,0 +1,19 @@
+.mandi-choices {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));
+  gap:12px;
+  margin:14px 0;
+}
+.mandi-choices button {
+  display:flex;flex-direction:column;gap:5px;text-align:left;
+  border:1px solid #cbd5e1;border-radius:14px;background:white;
+  color:#415466;font:inherit;font-size:.85rem;padding:16px;cursor:pointer;
+}
+.mandi-choices button[aria-pressed=true] {
+  background:#effbf1;border-color:#15803d;box-shadow:inset 0 0 0 1px #15803d;
+}
+.mandi-choices strong {display:flex;justify-content:space-between;width:100%;font-size:1rem;color:#14532d}
+.mandi-choices b {font-size:1.55rem;color:#15392d;line-height:1.25}
+.mandi-choices button:focus-visible {outline:3px solid #1d4ed8;outline-offset:3px}
+.mandi-actions {display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:.86rem;color:#475569}
+.mandi-actions button {background:#fff;border:1px solid #15803d;color:#166534;border-radius:10px;padding:10px;cursor:pointer;font:inherit}

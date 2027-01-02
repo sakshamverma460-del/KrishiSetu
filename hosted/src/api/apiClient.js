@@ -1,3 +1,4 @@
+import { compareCentres } from './availability'
 import { createClient } from '@supabase/supabase-js';
 import QRCode from 'qrcode';
 export const db=createClient('https://sqlavkrtdimouegjtjvu.supabase.co','sb_publishable_8cIm5d6i5mv8s5yGyEcr6w_AYcbBRxy');
@@ -10,7 +11,7 @@ const tokenNumber=id=>'KS-'+String(id).padStart(6,'0')
 const ok=data=>({success:true,...data})
 const fail=message=>({success:false,message})
 const centreId=name=>centres.find(c=>c.centre_name===name)?.id
-const slots=['09:00','11:00','13:00','15:00']
+
 const day=()=>new Date(Date.now()+19800000).toISOString().slice(0,10)
 async function rpc(b){
  const {data,error}=await db.rpc('ks_queue',{b})
@@ -51,11 +52,9 @@ export async function apiRequest(endpoint,method='GET',b={}){
  if(p==='/auth/users'&&method==='GET')return ok({users:[]})
  if(p==='/analytics/notifications')return ok({notifications:[]})
  if(p.endsWith('/slots')){
- const date=url.searchParams.get('date'),rows=await board()
- return ok({slots:slots.map(time_window=>{
- const remaining_capacity=10-rows.filter(t=>t.day===date&&t.slot===time_window&&centreId(t.centre)===+parts[2]).length
- return {time_window,remaining_capacity,max_capacity:10,is_available:remaining_capacity>0&&Date.parse(date+'T'+time_window+':00+05:30')>Date.now()}
- })})
+ const options=compareCentres(centres,await board(),url.searchParams.get('date'))
+ if(p==='/centres/slots')return ok({options})
+ return ok({slots:options.find(c=>c.id===+parts[2])?.slots||[]})
  }
  const session=(await db.auth.getSession()).data.session
  const list=async()=>session?(await rpc({action:'list'})).rows:[]

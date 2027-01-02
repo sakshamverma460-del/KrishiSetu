@@ -14,7 +14,17 @@ import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { PhoneCall, ShieldCheck, Heart, Sparkles, Building2 } from 'lucide-react';
 
 function AppContent() {
-  const [activeTab, setActiveTab] = useState('landing');
+  const [activeTab, selectTab] = useState(() => location.hash === '#mandis' ? 'book_slot' : 'landing');
+  const setActiveTab = tab => {
+    if (location.hash === '#mandis' && tab !== 'book_slot') history.replaceState(null, '', location.pathname + location.search);
+    selectTab(tab);
+    window.scrollTo(0, 0);
+  };
+  React.useEffect(() => {
+    const navigate = () => selectTab(location.hash === '#mandis' ? 'book_slot' : 'landing');
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, []);
   const [selectedTokenForQueue, setSelectedTokenForQueue] = useState(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState('register'); // 'register' | 'login' | 'officer'
@@ -47,7 +57,7 @@ function AppContent() {
             setSelectedTokenForQueue={setSelectedTokenForQueue} 
           />
         )}
-        {activeTab === 'book_slot' && <BookSlot setActiveTab={setActiveTab} />}
+        {activeTab === 'book_slot' && <BookSlot setActiveTab={setActiveTab} openAuthModal={openAuthModal} />}
         {activeTab === 'live_queue' && <LiveQueueTracker preSelectedToken={selectedTokenForQueue} />}
         {activeTab === 'payment_status' && <PaymentTracker setActiveTab={setActiveTab} />}
         {activeTab === 'centre_desk' && <CentreDashboard />}
@@ -65,7 +75,7 @@ function AppContent() {
             } else if (loggedInUser?.role === 'admin') {
               setActiveTab('admin_analytics');
             } else {
-              setActiveTab('farmer_dashboard');
+              if (activeTab !== 'book_slot') setActiveTab('farmer_dashboard');
             }
           }}
         />

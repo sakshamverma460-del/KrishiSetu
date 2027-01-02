@@ -590,6 +590,9 @@ export const LandingPage = ({ setActiveTab, openAuthModal }) => {
                 <CreditCard size={18} color="#fde047" />
                 {t.btnTrackPayment}
               </button>
+              <a href="#mandis" className="btn btn-secondary" style={{background:'#fef3c7',color:'#14532d',padding:'12px 18px'}}>
+                <CalendarPlus size={18} />{lang === 'hi' ? 'मंडी के स्लॉट देखें' : 'Compare mandi slots'}
+              </a>
             </div>
           </div>
 

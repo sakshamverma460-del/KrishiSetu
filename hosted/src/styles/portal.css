@@ -112,3 +112,6 @@
   .navbar .brand-title {white-space:nowrap}
   .navbar .brand-icon {flex-shrink:0}
 }
+.auth-result {max-width:480px;text-align:center;overflow-wrap:anywhere}
+.auth-result p {margin:12px 0 20px;color:var(--text-muted);line-height:1.6}
+.auth-result .btn + .btn {margin-top:10px}

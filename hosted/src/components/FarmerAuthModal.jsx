@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import confetti from 'canvas-confetti';
 import { 
+  Mail,
   UserPlus, 
   LogIn, 
   X, 
@@ -40,15 +41,39 @@ export const FarmerAuthModal = ({ initialMode = 'login', onClose, onSuccess }) =
   
 
  const [email,setEmail]=useState(''),[password,setPassword]=useState('')
- const [loading,setLoading]=useState(false),[errorMsg,setErrorMsg]=useState(''),[successMsg,setSuccessMsg]=useState('')
+ const [loading,setLoading]=useState(false),[errorMsg,setErrorMsg]=useState(''),[result,setResult]=useState(null)
  const hi=lang==='hi'
+ const notice = React.useRef(null)
+ useEffect(() => {
+   if (errorMsg || result) {
+     notice.current?.focus({preventScroll:true})
+     notice.current?.scrollIntoView({block:'center'})
+   }
+ }, [errorMsg,result])
+ function switchMode(next) {
+   if (loading) return
+   setErrorMsg('')
+   setResult(null)
+   setMode(next)
+ }
  async function submit(e){
-  e.preventDefault();setLoading(true);setErrorMsg('');setSuccessMsg('')
+  e.preventDefault();setLoading(true);setErrorMsg('');setResult(null)
   try{
    const credentials={email:email.trim(),password}
    const {data,error}=mode==='register'?await db.auth.signUp({...credentials,options:{emailRedirectTo:location.origin+'/',data:{full_name:fullName.trim()}}}):await db.auth.signInWithPassword(credentials)
    if(error)throw error
-   if(!data.session){setSuccessMsg(hi?'ईमेल में लिंक से पुष्टि करें, फिर लॉग इन करें।':'Confirm the link in your email, then log in.');return}
+   if (mode === 'register') {
+     setPassword('')
+     if (!data.session) {
+       setResult({step:'verify'})
+       return
+     }
+     let account
+     try { account = await profile() } catch { /* Account exists even when the profile cannot load. */ }
+     setResult({step:account ? 'ready' : 'retry', account})
+     return
+   }
+   if (!data.session) throw Error(hi ? 'फिर से लॉग इन करें।' : 'Please sign in again.')
    const user=await profile()
    if(!user)throw Error('Please sign in again')
    onSuccess?.(user);onClose()
@@ -57,7 +82,38 @@ export const FarmerAuthModal = ({ initialMode = 'login', onClose, onSuccess }) =
  const fields=<div className="form-grid-2">
  <label className="form-label">{hi?'ईमेल':'Email'}<input className="form-input" autoComplete="email" required type="email" value={email} onChange={e=>setEmail(e.target.value)}/></label>
  <label className="form-label">{hi?'पासवर्ड (कम से कम 8 अक्षर)':'Password (8+ characters)'}<input className="form-input" autoComplete={mode==='register'?'new-password':'current-password'} required type="password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)}/></label></div>
-  return (
+
+ if (result) {
+   const verified = result.step !== 'verify'
+   const proceed = () => {
+     if (result.account) {
+       onSuccess?.(result.account)
+       onClose()
+     } else switchMode('login')
+   }
+   return (
+     <div className="modal-overlay">
+       <section className="modal-content auth-panel auth-result" role="dialog" aria-modal="true" aria-labelledby="registration-title">
+         <button className="modal-close-btn" aria-label={hi?'बंद करें':'Close'} onClick={onClose}><X size={20}/></button>
+         <div className="auth-heading" ref={notice} tabIndex={-1} role="status">
+           {verified ? <CheckCircle2 size={40}/> : <Mail size={40}/>}
+           <h2 id="registration-title">{verified
+             ? (hi?'पंजीकरण सफल हुआ!':'Registration successful!')
+             : (hi?'पंजीकरण का अनुरोध मिला':'Registration request received')}</h2>
+         </div>
+         <strong>{email.trim()}</strong>
+         <p>{result.step === 'ready'
+           ? (hi?'आप लॉग इन हैं। अब आगे बढ़ें।':'You’re signed in and ready to continue.')
+           : result.step === 'retry'
+             ? (hi?'प्रोफ़ाइल नहीं खुली। फिर से लॉग इन करें।':'Your profile could not load. Please sign in again.')
+             : (hi?'ईमेल में पुष्टि लिंक खोलें, फिर लॉग इन करें। स्पैम फ़ोल्डर भी देखें। अगर खाता पहले से है, तो सीधे लॉग इन करें।':'Open the confirmation link in your email, then log in. Check spam too. If you already have an account, log in directly.')}</p>
+         <button className="btn btn-primary btn-block" onClick={proceed}>{result.account ? (hi?'आगे बढ़ें':'Continue') : t.login}</button>
+         {!verified && <button className="btn btn-secondary btn-block" onClick={()=>switchMode('register')}>{hi?'ईमेल बदलें':'Change email'}</button>}
+       </section>
+     </div>
+   )
+ }
+ return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content auth-panel" style={{ maxWidth: '650px', maxHeight: '92vh' }} onClick={(e) => e.stopPropagation()}>
         <button className="modal-close-btn" aria-label={hi ? "बंद करें" : "Close"} onClick={onClose}>
@@ -76,7 +132,7 @@ export const FarmerAuthModal = ({ initialMode = 'login', onClose, onSuccess }) =
             type="button"
             className={`btn btn-sm ${mode === 'login' ? 'btn-primary' : 'btn-secondary'}`}
             style={{ flex: 1 }}
-            onClick={() => { setMode('login');  setErrorMsg(''); setSuccessMsg(''); }}
+            disabled={loading} onClick={() => switchMode('login')}
           >
             <LogIn size={16} />
             {t.tabFarmerLogin}
@@ -86,7 +142,7 @@ export const FarmerAuthModal = ({ initialMode = 'login', onClose, onSuccess }) =
             type="button"
             className={`btn btn-sm ${mode === 'register' ? 'btn-primary' : 'btn-secondary'}`}
             style={{ flex: 1 }}
-            onClick={() => { setMode('register');  setErrorMsg(''); setSuccessMsg(''); }}
+            disabled={loading} onClick={() => switchMode('register')}
           >
             <UserPlus size={16} />
             {t.tabFarmerRegister}
@@ -96,7 +152,7 @@ export const FarmerAuthModal = ({ initialMode = 'login', onClose, onSuccess }) =
             type="button"
             className={`btn btn-sm ${mode === 'officer' ? 'btn-primary' : 'btn-secondary'}`}
             style={{ flex: 1 }}
-            onClick={() => { setMode('officer'); setErrorMsg(''); setSuccessMsg(''); }}
+            disabled={loading} onClick={() => switchMode('officer')}
           >
             <Building2 size={16} />
             {t.tabOfficerLogin}
@@ -104,16 +160,9 @@ export const FarmerAuthModal = ({ initialMode = 'login', onClose, onSuccess }) =
         </div>
 
         {errorMsg && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#dc2626', background: '#fef2f2', padding: '12px 14px', borderRadius: '10px', marginBottom: '16px', fontSize: '0.85rem', border: '1px solid #fecaca' }}>
+          <div ref={notice} role="alert" tabIndex={-1} style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#dc2626', background: '#fef2f2', padding: '12px 14px', borderRadius: '10px', marginBottom: '16px', fontSize: '0.85rem', border: '1px solid #fecaca' }}>
             <AlertCircle size={18} style={{ flexShrink: 0 }} />
             <div>{errorMsg}</div>
-          </div>
-        )}
-
-        {successMsg && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#14532d', background: '#dcfce7', padding: '10px 14px', borderRadius: '10px', marginBottom: '16px', fontSize: '0.85rem' }}>
-            <CheckCircle2 size={16} color="#16a34a" />
-            {successMsg}
           </div>
         )}
 
@@ -124,7 +173,7 @@ export const FarmerAuthModal = ({ initialMode = 'login', onClose, onSuccess }) =
               <button 
                 type="button" 
                 style={{ fontSize: '0.85rem', color: '#15803d', fontWeight: '700', textDecoration: 'underline' }}
-                onClick={() => { setMode('register');  }}
+                disabled={loading} onClick={() => switchMode('register')}
               >
                 {t.newFarmerPrompt}
               </button>
@@ -274,7 +323,7 @@ export const FarmerAuthModal = ({ initialMode = 'login', onClose, onSuccess }) =
               <button 
                 type="button" 
                 style={{ fontSize: '0.85rem', color: '#15803d', fontWeight: '700', textDecoration: 'underline' }}
-                onClick={() => { setMode('login');  }}
+                disabled={loading} onClick={() => switchMode('login')}
               >
                 {t.alreadyRegisteredPrompt}
               </button>

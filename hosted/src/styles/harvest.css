@@ -1,0 +1,72 @@
+:root {
+  --bg-main:#f6f7ef;
+  --border-color:#dce5d9;
+  --shadow-md:0 5px 20px #1238280a;
+  --leaf:#0b4237;
+  --grain:#ffce69;
+}
+.navbar-wrapper {box-shadow:0 3px 15px #12382808}
+.navbar .brand-icon,.navbar .desktop-only-auth .btn-primary {background:var(--leaf);color:white;box-shadow:none}
+.navbar .nav-link-btn.active {background:#e7f1e7;color:var(--leaf)}
+.harvest-hero {
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:56% 44%;
+  grid-template-rows:auto auto;
+  background:var(--leaf);
+  color:white;
+  border-radius:24px;
+  overflow:hidden;
+  box-shadow:0 10px 26px #0b423713;
+}
+.harvest-copy {z-index:1;grid-area:1/1;padding:clamp(26px,3.25vw,48px) 0 clamp(26px,3vw,44px) clamp(26px,3.25vw,48px)}
+.harvest-label {display:flex;gap:8px;align-items:center;color:#d1eadc;font-size:.83rem;font-weight:600;line-height:1.5}
+.harvest-label svg,.harvest-actions svg {flex-shrink:0}
+.harvest-hero h1 {color:#fffdf4;font-size:clamp(2rem,3.6vw,3.2rem);font-weight:700;letter-spacing:-.035em;line-height:1.1;text-wrap:balance;margin:18px 0 14px}
+:lang(hi) .harvest-hero h1 {letter-spacing:0;line-height:1.28}
+.harvest-copy p {line-height:1.55;color:#d5e9df;max-width:53ch;font-size:1.04rem}
+.harvest {grid-area:1/2;width:112%;justify-self:end;align-self:end;display:block;pointer-events:none;mask-image:linear-gradient(to right,transparent,#000 21%)}
+.harvest-actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.harvest-hero .btn {border-radius:12px;padding:12px 16px;min-height:46px;white-space:normal;line-height:1.35;text-align:center;font-weight:650;font-size:.92rem;box-shadow:none;text-decoration:none}
+.harvest-actions .btn {background:#ffffff0c;color:white;border:1px solid #ffffff59}
+.harvest-actions a.btn {background:var(--grain);border-color:var(--grain);color:#163c2f}
+.harvest-actions .btn:hover {background:#fff8da;color:var(--leaf)}
+.harvest-hero .btn:focus-visible {outline:3px solid #ffad21;outline-offset:3px}
+.harvest-guide {grid-area:2/1/3/-1;background:#fff9e9;color:var(--leaf);display:flex;align-items:center;gap:12px;padding:20px clamp(26px,3.25vw,48px)}
+.harvest-guide div {flex:1}
+.harvest-guide strong {font-size:1.15rem}
+.harvest-guide p {color:#486158;font-size:.94rem;margin-top:4px}
+.harvest-guide button {background:transparent;color:var(--leaf);border:1px solid #b7c6b6}
+.harvest-guide a {background:var(--leaf);color:#fff}
+.harvest-guide .btn:hover {background:#14604b;color:white}
+.mandi-choices button:hover,.ks-steps button:hover {border-color:#14765c;box-shadow:0 4px 12px #0b42371a}
+.mandi-choices button[aria-pressed=true] {background:#ebf7ef;box-shadow:inset 0 0 0 1px #126b50}
+.ks-trip,.ks-journey section {background:var(--leaf)}
+@media(min-width:901px){
+  .harvest-actions {max-width:520px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .harvest-actions .btn {padding-inline:6px}
+}
+@media(max-width:900px){
+  .harvest-hero {display:flex;flex-direction:column;border-radius:19px}
+  .harvest-copy {padding:24px 20px 0}
+  .harvest-hero h1 {font-size:clamp(1.8rem,5vw,2.5rem);margin:14px 0 10px}
+  .harvest-copy p {font-size:.95rem}
+  .harvest {width:min(100%,440px);margin-top:-6px}
+  .harvest-guide {padding:18px 20px;flex-wrap:wrap}
+  .harvest-actions {margin-top:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .harvest-hero .btn {font-size:.89rem;gap:6px;padding:10px 6px}
+  .harvest-guide .btn {padding-inline:14px}
+}
+@media(max-width:580px){
+  .harvest-guide div {flex-basis:100%}
+  .harvest-guide .btn {align-self:stretch;flex:1;max-width:none;padding-inline:5px}
+  .harvest-label {font-size:.74rem}
+  .harvest-guide p {font-size:.87rem}
+  .harvest {width:88%;margin-top:0}
+  .harvest-actions .btn {font-size:.83rem}
+  .harvest-copy {padding:20px 16px 0}
+  .harvest-guide {padding:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .harvest-hero .btn {transition:none;transform:none}
+}

@@ -1,3 +1,4 @@
+import { Harvest } from '../components/Harvest';
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -497,81 +498,28 @@ export const LandingPage = ({ setActiveTab, openAuthModal }) => {
       ) : (
 
         /* CASE C: GUEST / PUBLIC HOME (Before Login) */
-        <section style={{
-          background: 'linear-gradient(135deg, #064e3b 0%, #14532d 50%, #065f46 100%)',
-          borderRadius: '20px',
-          padding: 'clamp(20px, 4vw, 40px) clamp(16px, 4vw, 32px)',
-          color: 'white',
-          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.15)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '20px',
-          width: '100%',
-          boxSizing: 'border-box'
-        }}>
-          <div style={{ maxWidth: '850px' }}>
-            <div style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              background: 'rgba(255, 255, 255, 0.15)',
-              border: '1px solid rgba(255, 255, 255, 0.25)',
-              padding: '4px 12px',
-              borderRadius: '999px',
-              fontSize: '0.78rem',
-              fontWeight: '700',
-              marginBottom: '14px'
-            }}>
+        <section className="harvest-hero">
+          <div className="harvest-copy">
+            <div className="harvest-label">
               <ShieldCheck size={14} color="#86efac" />
               {lang==='hi'?'कृषिसेतु • छात्र प्रोटोटाइप • सरकारी पोर्टल नहीं':'KrishiSetu • Student prototype • Not a government portal'}
             </div>
 
-            <h1 style={{ fontSize: 'clamp(1.5rem, 5vw, 2.3rem)', fontWeight: '900', lineHeight: '1.2', marginBottom: '12px', letterSpacing: '-0.5px' }}>
-              {t.heroTitle}
-            </h1>
-
-            <p style={{ fontSize: 'clamp(0.85rem, 2vw, 1rem)', color: '#dcfce7', lineHeight: '1.6', marginBottom: '20px' }}>
-              {t.heroSubtitle}
-            </p>
-
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              <button 
-                className="btn btn-primary"
-                style={{ background: '#22c55e', color: '#064e3b', fontWeight: '900', padding: '12px 18px' }}
-                onClick={() => openAuthModal('register')}
-              >
-                <UserPlus size={18} />
-                {t.navRegister}
-              </button>
-
-              <button 
-                className="btn btn-secondary"
-                style={{ background: 'rgba(255,255,255,0.18)', color: 'white', border: '1px solid rgba(255,255,255,0.35)', padding: '12px 18px' }}
-                onClick={() => openAuthModal('login')}
-              >
-                <LogIn size={18} />
-                {t.login}
-              </button>
-
-              <button 
-                className="btn btn-secondary"
-                style={{ background: 'rgba(255,255,255,0.12)', color: 'white', border: '1px solid rgba(255,255,255,0.3)', padding: '12px 18px' }}
-                onClick={() => setActiveTab('payment_status')}
-              >
-                <CreditCard size={18} color="#fde047" />
-                {t.btnTrackPayment}
-              </button>
-              <a href="#mandis" className="btn btn-secondary" style={{background:'#fef3c7',color:'#14532d',padding:'12px 18px'}}>
-                <CalendarPlus size={18} />{lang === 'hi' ? 'मंडी के स्लॉट देखें' : 'Compare mandi slots'}
-              </a>
+            <h1>{t.heroTitle}</h1>
+            <p>{t.heroSubtitle}</p>
+            <div className="harvest-actions">
+              <a href="#mandis" className="btn"><CalendarPlus size={18}/>{lang === 'hi' ? 'मंडी के स्लॉट देखें' : 'Compare mandi slots'}</a>
+              <button className="btn" onClick={() => openAuthModal('register')}><UserPlus size={18}/>{t.navRegister}</button>
+              <button className="btn" onClick={() => openAuthModal('login')}><LogIn size={18}/>{t.login}</button>
+              <button className="btn" onClick={() => setActiveTab('payment_status')}><CreditCard size={18}/>{t.btnTrackPayment}</button>
             </div>
           </div>
-
-          <div style={{background:'rgba(255,255,255,.12)',border:'1px solid #ffffff55',padding:18,borderRadius:16}}>
-            <strong>{lang==='hi'?'पहली बार आए हैं?':'First visit?'}</strong>
-            <p style={{margin:'8px 0 14px'}}>{lang==='hi'?'एक नमूना टोकन से तौल, रसीद और भुगतान समझें।':'Follow a sample token through weighing, receipt and payment. No login needed.'}</p>
-            <a href="#demo" className="btn btn-primary" style={{background:'#fff',color:'#14532d'}}>{lang==='hi'?'डेमो देखें →':'Try the demo →'}</a>
-            <button className="btn btn-secondary" style={{margin:6}} onClick={()=>openAuthModal('login')}>{lang==='hi'?'अपना टोकन देखें':'My token'}</button>
+          <Harvest />
+          <div className="harvest-guide">
+            <div><strong>{lang==='hi'?'पहली बार आए हैं?':'First visit?'}</strong>
+            <p>{lang==='hi'?'एक नमूना टोकन से तौल, रसीद और भुगतान समझें।':'Follow a sample token through weighing, receipt and payment. No login needed.'}</p></div>
+            <a href="#demo" className="btn">{lang==='hi'?'डेमो देखें →':'Try the demo →'}</a>
+            <button className="btn" onClick={()=>openAuthModal('login')}>{lang==='hi'?'अपना टोकन देखें':'My token'}</button>
           </div>
         </section>
       )}

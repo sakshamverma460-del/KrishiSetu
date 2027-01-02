@@ -11,64 +11,56 @@ export const FlowPipelineBanner = () => {
       id: 'reg',
       titleEn: 'FARMER REGISTRATION',
       titleHi: '1. किसान पंजीकरण',
-      bg: '#4ade80',
-      color: '#052e16'
+
     },
     {
       num: 2,
       id: 'slot',
       titleEn: 'SMART SLOT BOOKING',
       titleHi: '2. स्मार्ट स्लॉट बुकिंग',
-      bg: '#38bdf8',
-      color: '#082f49'
+
     },
     {
       num: 3,
       id: 'token',
       titleEn: 'DIGITAL TOKEN + QR',
       titleHi: '3. डिजिटल टोकन + क्यूआर',
-      bg: '#fb923c',
-      color: '#431407'
+
     },
     {
       num: 4,
       id: 'queue',
       titleEn: 'LIVE QUEUE & ETA',
       titleHi: '4. लाइव कतार एवं ईटीए',
-      bg: '#a855f7',
-      color: '#3b0764'
+
     },
     {
       num: 5,
       id: 'weigh',
       titleEn: 'WEIGHMENT + QUALITY',
       titleHi: '5. तौल एवं गुणवत्ता जांच',
-      bg: '#38bdf8',
-      color: '#082f49'
+
     },
     {
       num: 6,
       id: 'procure',
       titleEn: 'PROCUREMENT CONFIRMATION',
       titleHi: '6. खरीद पुष्टि एवं जे-फॉर्म',
-      bg: '#84cc16',
-      color: '#1a2e05'
+
     },
     {
       num: 7,
       id: 'track',
       titleEn: 'PAYMENT STATUS TRACKING',
       titleHi: '7. भुगतान स्थिति ट्रैकिंग',
-      bg: '#ec4899',
-      color: '#500724'
+
     },
     {
       num: 8,
       id: 'paid',
       titleEn: 'PAYMENT COMPLETED (DBT)',
       titleHi: '8. बैंक भुगतान पूर्ण (DBT)',
-      bg: '#eab308',
-      color: '#422006'
+
     }
   ];
 
@@ -76,9 +68,9 @@ export const FlowPipelineBanner = () => {
   const row2Steps = [allSteps[7], allSteps[6], allSteps[5], allSteps[4]];
 
   return (
-    <div className="card pipeline-card" style={{ padding: '24px', background: '#ffffff', border: '2px solid #cbd5e1', boxShadow: 'var(--shadow-md)', width: '100%', boxSizing: 'border-box' }}>
+    <div className="card pipeline-card" style={{ padding: '24px', background: '#ffffff', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-md)', width: '100%', boxSizing: 'border-box' }}>
       <div style={{ textAlign: 'center', marginBottom: '18px' }}>
-        <h3 style={{ fontSize: 'clamp(1rem, 4vw, 1.25rem)', fontWeight: '900', color: '#0f172a', margin: 0 }}>
+        <h3 style={{ fontSize: 'clamp(1rem, 4vw, 1.25rem)', fontWeight: '700', color: '#0f172a', margin: 0 }}>
           {lang === 'hi' ? 'स्मार्ट किसान खरीद एवं कतार प्रबंधन प्रणाली (8-चरणीय प्रक्रिया)' : 'Smart Farmer Procurement & Queue Management Workflow (8-Step Pipeline)'}
         </h3>
         <p style={{ fontSize: '0.82rem', color: '#64748b', marginTop: '4px' }}>
@@ -96,14 +88,14 @@ export const FlowPipelineBanner = () => {
                 style={{
                   flex: '1 1 0',
                   minWidth: '130px',
-                  background: s.bg,
-                  color: s.color,
+                  background: s.num > 6 ? '#fff1d2' : s.num > 4 ? '#e6f1eb' : '#eff6e6',
+                  color: s.num > 6 ? '#774308' : '#174837',
                   padding: '12px 8px',
                   borderRadius: '12px',
-                  fontWeight: '900',
+                  fontWeight: '700',
                   fontSize: '0.82rem',
                   textAlign: 'center',
-                  boxShadow: '0 3px 6px -1px rgba(0,0,0,0.08)',
+                  boxShadow: 'none',
                   userSelect: 'none',
                   border: 'none',
                   textTransform: 'uppercase',
@@ -132,14 +124,14 @@ export const FlowPipelineBanner = () => {
                 style={{
                   flex: '1 1 0',
                   minWidth: '130px',
-                  background: s.bg,
-                  color: s.color,
+                  background: s.num > 6 ? '#fff1d2' : s.num > 4 ? '#e6f1eb' : '#eff6e6',
+                  color: s.num > 6 ? '#774308' : '#174837',
                   padding: '12px 8px',
                   borderRadius: '12px',
-                  fontWeight: '900',
+                  fontWeight: '700',
                   fontSize: '0.82rem',
                   textAlign: 'center',
-                  boxShadow: '0 3px 6px -1px rgba(0,0,0,0.08)',
+                  boxShadow: 'none',
                   userSelect: 'none',
                   border: 'none',
                   textTransform: 'uppercase',
@@ -164,8 +156,8 @@ export const FlowPipelineBanner = () => {
               <div
                 style={{
                   width: '100%',
-                  background: s.bg,
-                  color: s.color,
+                  background: s.num > 6 ? '#fff1d2' : s.num > 4 ? '#e6f1eb' : '#eff6e6',
+                  color: s.num > 6 ? '#774308' : '#174837',
                   padding: '12px 14px',
                   borderRadius: '10px',
                   fontWeight: '800',
